@@ -1,0 +1,45 @@
+CAIXA GRANGELLI VIDROS — versão conectada ao Supabase
+
+O QUE FOI FEITO
+- Login por e-mail e senha, limitado ao e-mail do proprietário autorizado.
+- Produtos e estoque gravados no banco central Supabase.
+- Vendas e itens gravados no banco, com baixa de estoque transacional via função SQL.
+- Abertura/fechamento de caixa e movimentações salvas na nuvem.
+- Histórico e consulta de produtos compartilhados entre dispositivos após login.
+- Leitor USB por teclado e leitor de câmera mantidos.
+
+INFRAESTRUTURA
+Projeto Supabase: grangelli-vidros
+Região: São Paulo (sa-east-1)
+URL: https://keskbxjhijbcqvkfvsaf.supabase.co
+A chave publishable pública do projeto Grangelli está configurada no frontend. Nenhuma chave service_role/secret foi incluída.
+A função register_pos_sale já foi aplicada no banco.
+
+PRIMEIRO ACESSO
+1. Publique a pasta em hospedagem HTTPS (a câmera exige HTTPS). Não use file:// para operação.
+2. No Supabase Dashboard, abra Authentication > URL Configuration e configure Site URL e Redirect URLs para o endereço HTTPS publicado.
+3. Abra o sistema, clique em “Criar primeiro acesso”, use uma senha forte (mínimo 8 caracteres) e confirme o e-mail se solicitado.
+4. Entre com o mesmo e-mail e senha. O e-mail autorizado é tiiago.tf07@gmail.com.
+5. Cadastre os produtos reais da loja antes de começar a vender. Os produtos fictícios de demonstração foram removidos.
+
+IMPORTANTE
+- A conta Auth ainda precisa ser criada pelo proprietário no primeiro acesso. Nenhuma senha foi criada ou armazenada por nós.
+- Faça um teste de produto, abertura de caixa, venda de teste e fechamento antes de operar.
+- Este é um PDV operacional básico, não emite NFC-e/SAT e não substitui sistema fiscal homologado/contador.
+- Configure backup periódico no Supabase e valide permissões, câmera e leitor no equipamento real antes da entrega definitiva.
+- Não compartilhe a senha. Para acesso do dono pelo celular, use o mesmo login.
+
+
+INSTALAÇÃO COMO APLICATIVO NO WINDOWS 10 (PWA)
+1. Publique TODOS os arquivos desta pasta em uma hospedagem HTTPS. Preserve a pasta icons.
+2. Configure no Supabase Authentication > URL Configuration a Site URL e as Redirect URLs com o endereço HTTPS publicado.
+3. No computador Windows 10, abra o endereço no Google Chrome ou Microsoft Edge.
+4. No Chrome: menu ⋮ > Transmitir, salvar e compartilhar > Instalar página como app (o texto pode variar). No Edge: menu ⋯ > Aplicativos > Instalar este site como aplicativo.
+5. O NEXUS CAIXA abrirá em janela própria e poderá ser fixado na barra de tarefas.
+
+NOTA DE CONECTIVIDADE
+O PWA armazena a interface para inicialização mais rápida, mas vendas, login, produtos, estoque e caixa dependem de conexão com a internet e do Supabase. O cache não transforma o PDV em sistema offline.
+
+
+BANCO DE DADOS SEPARADO
+Esta versão aponta para o projeto exclusivo grangelli-vidros. As tabelas e políticas de segurança foram criadas nesse projeto, sem copiar produtos, estoque ou vendas da Las Degas. O primeiro acesso do proprietário ainda precisa ser criado no aplicativo e validado após a publicação HTTPS.

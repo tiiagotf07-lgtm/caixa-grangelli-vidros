@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101114"><meta name="description" content="Sistema de frente de caixa, produtos de vidraçaria, estoque e vendas da Grangelli Vidros."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Caixa Grangelli Vidros</title>
+<style>
+:root{--bg:#101114;--panel:#191a20;--panel2:#22232b;--line:#30313a;--gold:#d6b46a;--text:#f4f2ed;--muted:#a4a4ad;--green:#76d3a0;--red:#f08080}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#141419;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:1px}.brand b{color:var(--gold)}.sub{font-size:11px;color:var(--muted);letter-spacing:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:9px;cursor:pointer}button:hover{border-color:var(--gold)}button.active,.primary{background:var(--gold);color:#19150d;border-color:var(--gold);font-weight:700}.danger{color:var(--red)}
+main{padding:20px;max-width:1500px;margin:auto}.view{display:none}.view.active{display:block}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:7px}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}.toolbar{display:flex;gap:10px;margin-bottom:12px}.toolbar input{flex:1}.field{background:#111217;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;min-width:0}
+.categories{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.product{min-height:112px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}.product .name{font-weight:650}.product .price{color:var(--gold);font-weight:800}.product small{color:var(--muted)}
+.cart{position:sticky;top:84px;height:max-content}.cart h2{margin:0 0 12px;font-size:18px}.cartitems{max-height:44vh;overflow:auto}.cartrow{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.cartrow small{display:block;color:var(--muted)}.qty{display:flex;align-items:center;gap:5px}.qty button{padding:4px 8px}.totals{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.total{display:flex;justify-content:space-between;font-size:22px;font-weight:800;margin:12px 0}.full{width:100%;margin-top:8px}.muted{color:var(--muted)}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:550px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}.status{color:var(--green)}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.formgrid label{font-size:12px;color:var(--muted)}.formgrid input,.formgrid select{display:block;margin-top:5px}.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}.modal.show{display:flex}.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;width:min(470px,100%)}.modalbox h2{margin-top:0}.modalbox .field{margin:7px 0}.scanner-video{width:100%;border-radius:12px;background:#050505;max-height:55vh;object-fit:cover}.scan-actions{display:flex;gap:8px;flex-wrap:wrap}.scan-actions button{flex:1}.notice{font-size:12px;color:var(--muted);margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:850px){header{height:auto;gap:12px;align-items:flex-start;flex-direction:column;padding:14px}main{padding:12px}.metrics{grid-template-columns:repeat(2,1fr)}.pos{grid-template-columns:1fr}.cart{position:static}.cartitems{max-height:none}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.product{min-height:100px}}
+
+/* Grangelli Vidros: céu azul claro com mesh suave */
+:root {
+  --bg:#edf8ff; --panel:rgba(255,255,255,.82); --panel2:rgba(225,242,255,.92);
+  --line:#c9e2f4; --gold:#2878b8; --text:#17364f; --muted:#55748c;
+  --green:#21845c; --red:#c64b57;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.98) 0%, transparent 36%),
+    radial-gradient(ellipse at 82% 18%, rgba(164,218,255,.62) 0%, transparent 42%),
+    radial-gradient(ellipse at 70% 85%, rgba(111,177,235,.38) 0%, transparent 38%),
+    linear-gradient(135deg,#f8fdff 0%,#e8f6ff 48%,#d7edff 100%) !important;
+  color:var(--text) !important;
+}
+header, .card, .metric, .pos > div, .modal, #loginGate > div {
+  background:rgba(255,255,255,.82) !important;
+  color:var(--text) !important;
+  border-color:var(--line) !important;
+  box-shadow:0 12px 32px rgba(43,111,159,.08);
+  backdrop-filter:blur(12px);
+}
+header { border-bottom:1px solid var(--line) !important; }
+input, select, textarea, .field {
+  background:rgba(255,255,255,.94) !important;
+  color:var(--text) !important; border-color:var(--line) !important;
+}
+button { color:var(--text); }
+button.primary, .primary, .btn { background:#2f83c5 !important; color:white !important; }
+table th { color:#426982 !important; }
+table td { border-color:#dcecf7 !important; }
+
+</style></head>
+<body>
+<section id="loginGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+ <div class="card" style="width:min(430px,100%);padding:26px">
+  <div class="brand" style="font-size:25px">NEXUS <b>CAIXA</b></div><div class="sub" style="margin:5px 0 20px">GRANGELLI VIDROS · ACESSO DO PROPRIETÁRIO</div>
+  <p class="muted">Entre com o e-mail autorizado para acessar os dados da vidraçaria.</p>
+  <label>E-mail<input class="field" id="authEmail" type="email" value="tiiago.tf07@gmail.com"></label>
+  <label style="display:block;margin-top:12px">Senha<input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="Sua senha" minlength="8"></label>
+  <button class="primary full" onclick="authenticate('login')">Entrar</button>
+  <button class="full" onclick="authenticate('signup')">Criar primeiro acesso</button>
+  <p id="authMessage" class="muted" style="font-size:13px;min-height:38px;margin-top:12px">Primeiro acesso: crie a conta e confirme o e-mail, se o Supabase solicitar.</p>
+ </div>
+</section>
+<header id="appHeader" style="display:none"><div><div class="brand">NEXUS <b>CAIXA</b></div><div class="sub">GRANGELLI VIDROS · CAIXA DE VIDRAÇARIA</div></div>
+<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button onclick="signOut()">Sair</button></nav></header>
+<main id="appMain" style="display:none">
+<section id="venda" class="view active">
+<div class="metrics"><div class="metric"><small>Vendas de hoje</small><strong id="mVendas">R$ 0,00</strong></div><div class="metric"><small>Quantidade de vendas</small><strong id="mQtd">0</strong></div><div class="metric"><small>Produtos cadastrados</small><strong id="mProd">0</strong></div><div class="metric"><small>Estoque baixo</small><strong id="mBaixo">0</strong></div></div>
+<div class="pos"><div><div class="toolbar"><input class="field" id="search" placeholder="Buscar ou bipar código de barras…" autocomplete="off"><button onclick="openScanner()">▣ Câmera</button><button onclick="openProduct()">＋ Produto</button></div><p class="muted" style="font-size:12px;margin:-4px 0 12px">Leitor USB: clique no campo e bipe. Ao terminar, o produto entra automaticamente na venda.</p><div class="categories" id="cats"></div><div class="products" id="products"></div></div>
+<aside class="card cart"><h2>Venda atual</h2><div class="cartitems" id="cart"></div><div class="totals"><div class="muted">Subtotal <span style="float:right" id="subtotal">R$ 0,00</span></div><div class="total">TOTAL <span id="total">R$ 0,00</span></div><button class="primary full" onclick="checkout()">Finalizar venda</button><button class="full" onclick="clearCart()">Limpar venda</button></div></aside></div>
+</section>
+<section id="estoque" class="view"><div class="card"><div class="toolbar"><input class="field" id="stockSearch" placeholder="Filtrar produtos…"><button class="primary" onclick="openProduct()">＋ Cadastrar produto</button></div><div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código</th><th>Estoque</th><th>Custo</th><th>Preço</th><th></th></tr></thead><tbody id="stockTable"></tbody></table></div></div></section>
+<section id="historico" class="view"><div class="card"><h2>Histórico de vendas</h2><div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>Itens</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></section>
+<section id="caixa" class="view"><div class="metrics"><div class="metric"><small>Status</small><strong id="cashStatus">Fechado</strong></div><div class="metric"><small>Saldo calculado</small><strong id="cashBalance">R$ 0,00</strong></div><div class="metric"><small>Entradas/retiradas</small><strong id="cashMoves">R$ 0,00</strong></div><div class="metric"><small>Vendas em dinheiro</small><strong id="cashSales">R$ 0,00</strong></div></div><div class="card"><h2>Movimentação do caixa</h2><input class="field" id="opening" type="number" placeholder="Valor inicial em dinheiro"><button class="primary" onclick="openCash()">Abrir caixa</button><hr style="border-color:var(--line);margin:18px 0"><div class="toolbar"><input class="field" id="moveAmount" type="number" placeholder="Valor"><input class="field" id="moveNote" placeholder="Motivo"></div><button onclick="cashMove('entrada')">＋ Reforço</button> <button onclick="cashMove('retirada')">− Sangria</button> <button class="danger" onclick="closeCash()">Fechar caixa</button><div id="cashLog" style="margin-top:18px"></div></div></section>
+<div class="notice">Conectado ao banco de dados em nuvem. Use HTTPS para a câmera. Este sistema não emite NFC-e/SAT e ainda precisa de validação operacional, backup e homologação fiscal antes de ser usado como sistema fiscal oficial.</div>
+</main>
+<div class="modal" id="modal" style="display:none"><div class="modalbox" id="modalbox"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://keskbxjhijbcqvkfvsaf.supabase.co';
+const SUPABASE_KEY='sb_publishable_QLbguv53BaGgr7LmA77XTw_9qhpcJov';
+const OWNER_EMAIL='tiiago.tf07@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>new Date().toLocaleDateString('pt-BR');
+const dateTime=v=>new Date(v).toLocaleString('pt-BR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let products=[],sales=[],moves=[],cash=null,cart=[],category='Todos',editing=null,scannerStream=null,scannerActive=false,scannerFrame=null,enteringUserId=null;
+function authMessage(t){const el=document.getElementById('authMessage');if(el)el.textContent=t}
+async function authenticate(mode){
+ const email=OWNER_EMAIL,password=document.getElementById('authPassword').value;
+ if(!password||password.length<8)return authMessage('A senha precisa ter pelo menos 8 caracteres.');
+ authMessage(mode==='signup'?'Criando seu acesso…':'Entrando…');
+ const result=mode==='signup'?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});
+ if(result.error){authMessage(result.error.message);return}
+ if(mode==='signup'&&!result.data.session){authMessage('Cadastro iniciado. Confira o e-mail do proprietário e confirme a conta. Depois volte aqui e entre com sua senha.');return}
+ authMessage('Acesso confirmado. Carregando o caixa…');
+ if(result.data.session)await enterApp(result.data.session.user);
+}
+async function signOut(){enteringUserId=null;await db.auth.signOut();products=[];sales=[];moves=[];cash=null;cart=[];document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('loginGate').style.display='flex';}
+async function enterApp(user){
+ if((user?.email||'').toLowerCase()!==OWNER_EMAIL){await db.auth.signOut();authMessage('Este e-mail não está autorizado para a Grangelli Vidros.');return}
+ if(enteringUserId===user.id)return; enteringUserId=user.id;
+ document.getElementById('loginGate').style.display='none';document.getElementById('appHeader').style.display='flex';document.getElementById('appMain').style.display='block';
+ try{await loadCloud()}catch(e){console.error(e);alert('Falha ao carregar dados da Grangelli: '+e.message);enteringUserId=null}
+}
+db.auth.onAuthStateChange((event,session)=>{if(session)setTimeout(()=>enterApp(session.user),0);else if(event==='SIGNED_OUT'){document.getElementById('appHeader').style.display='none';document.getElementById('appMain').style.display='none';document.getElementById('loginGate').style.display='flex'}});
+async function loadCloud(){
+ const [pr,sa,cs]=await Promise.all([
+  db.from('products').select('*').eq('active',true).order('name'),
+  db.from('sales').select('*,sale_items(*)').order('sold_at',{ascending:false}).limit(200),
+  db.from('cash_sessions').select('*').eq('status','open').order('opened_at',{ascending:false}).limit(1).maybeSingle()
+ ]);
+ for(const r of [pr,sa,cs])if(r.error)throw r.error;
+ products=(pr.data||[]).map(p=>({id:p.id,name:p.name,code:p.barcode||'',cat:p.category||'Outros',stock:Number(p.stock),cost:Number(p.cost_price),price:Number(p.sale_price),min:Number(p.min_stock)}));
+ sales=(sa.data||[]).map(s=>({id:s.id,date:dateTime(s.sold_at),day:new Date(s.sold_at).toLocaleDateString('pt-BR'),items:(s.sale_items||[]).reduce((n,i)=>n+Number(i.quantity),0),total:Number(s.total),pay:({cash:'Dinheiro',pix:'Pix',debit:'Débito',credit:'Crédito',other:'Outro'})[s.payment_method]||s.payment_method,products:s.sale_items||[]}));
+ cash=cs.data?{id:cs.data.id,open:true,start:Number(cs.data.opening_amount),date:dateTime(cs.data.opened_at),day:new Date(cs.data.opened_at).toLocaleDateString('pt-BR')}:null;
+ if(cash){const mv=await db.from('cash_movements').select('*').eq('cash_session_id',cash.id).order('created_at');if(mv.error)throw mv.error;moves=(mv.data||[]).map(m=>({type:m.movement_type==='in'?'entrada':'retirada',amount:Number(m.amount),note:m.description,date:dateTime(m.created_at),day:new Date(m.created_at).toLocaleDateString('pt-BR')}))}else moves=[];
+ renderAll();
+}
+function renderAll(){renderProducts();renderCart();renderStock();renderSales();renderCash();metrics()}
+document.querySelectorAll('nav button[data-view]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button[data-view]').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(b.dataset.view).classList.add('active')});
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const code=e.target.value.trim();if(!code)return;const p=products.find(x=>String(x.code).trim()===code);if(p){addCart(p.id);e.target.value='';renderProducts();e.target.focus()}else alert('Código não cadastrado: '+code)}});
+document.getElementById('stockSearch').addEventListener('input',renderStock);
+function renderProducts(){let q=(document.getElementById('search').value||'').toLowerCase();let cats=['Todos',...new Set(products.map(p=>p.cat))];document.getElementById('cats').innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" onclick="category=${JSON.stringify(c)};renderProducts()">${esc(c)}</button>`).join('');let arr=products.filter(p=>(category==='Todos'||p.cat===category)&&(p.name.toLowerCase().includes(q)||String(p.code).includes(q)));document.getElementById('products').innerHTML=arr.map(p=>`<button class="product" onclick="addCart(${JSON.stringify(p.id)})" ${p.stock<=0?'disabled':''}><span class="name">${esc(p.name)}</span><small>${p.stock} em estoque</small><span class="price">${money(p.price)}</span></button>`).join('')||'<p class="muted">Nenhum produto encontrado.</p>'}
+function addCart(id){let p=products.find(x=>x.id===id);if(!p||p.stock<=0)return;let c=cart.find(x=>x.id===id);if(c){if(c.qty>=p.stock)return alert('Estoque insuficiente.');c.qty++}else cart.push({id,qty:1});renderCart()}
+function renderCart(){document.getElementById('cart').innerHTML=cart.map(c=>{let p=products.find(x=>x.id===c.id);return `<div class="cartrow"><div>${esc(p.name)}<small>${money(p.price)} cada</small></div><div class="qty"><button onclick="qty(${JSON.stringify(c.id)},-1)">−</button>${c.qty}<button onclick="qty(${JSON.stringify(c.id)},1)">＋</button></div></div>`}).join('')||'<p class="muted">Adicione produtos à venda.</p>';let s=cart.reduce((a,c)=>a+products.find(p=>p.id===c.id).price*c.qty,0);document.getElementById('subtotal').textContent=money(s);document.getElementById('total').textContent=money(s)}
+function qty(id,d){let c=cart.find(x=>x.id===id),p=products.find(x=>x.id===id);if(!c)return;c.qty+=d;if(c.qty<=0)cart=cart.filter(x=>x.id!==id);if(c&&c.qty>p.stock)c.qty=p.stock;renderCart()}
+function clearCart(){cart=[];renderCart()}
+function checkout(){if(!cart.length)return alert('Adicione produtos primeiro.');if(!cash?.open)return alert('Abra o caixa antes de registrar vendas.');let total=cart.reduce((a,c)=>a+products.find(p=>p.id===c.id).price*c.qty,0);showModal(`<h2>Finalizar venda</h2><p class="total">Total ${money(total)}</p><label>Forma de pagamento</label><select class="field" id="pay"><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="debit">Débito</option><option value="credit">Crédito</option></select><div id="cashPay" style="display:none"><label>Valor recebido (dinheiro)</label><input class="field" id="received" type="number" step=".01" value="${total}"><p>Troco: <b id="change">${money(0)}</b></p></div><button class="primary full" onclick="finishSale(${total})">Confirmar venda</button><button class="full" onclick="hideModal()">Voltar</button>`);document.getElementById('pay').onchange=e=>{document.getElementById('cashPay').style.display=e.target.value==='cash'?'block':'none'};document.getElementById('received').oninput=e=>document.getElementById('change').textContent=money(Math.max(0,e.target.value-total))}
+async function finishSale(total){let pay=document.getElementById('pay').value,received=pay==='cash'?Number(document.getElementById('received').value):total;if(pay==='cash'&&received<total)return alert('Valor recebido menor que o total.');for(let c of cart){let p=products.find(x=>x.id===c.id);if(p.stock<c.qty)return alert('Estoque insuficiente: '+p.name)}const {error}=await db.rpc('register_pos_sale',{p_cash_session_id:cash.id,p_items:cart.map(c=>({product_id:c.id,quantity:c.qty,unit_price:products.find(p=>p.id===c.id).price})),p_payment_method:pay,p_subtotal:total,p_discount:0});if(error)return alert('Não foi possível registrar a venda: '+error.message);cart=[];hideModal();await loadCloud();alert('Venda registrada na nuvem! Troco: '+money(received-total))}
+function openProduct(id=null){editing=id;let p=id?products.find(x=>x.id===id):{name:'',code:'',cat:'Ferragens',stock:0,cost:0,price:0,min:5};showModal(`<h2>${id?'Editar':'Cadastrar'} produto</h2><div class="formgrid"><label>Nome<input class="field" id="pn" value="${esc(p.name)}"></label><label>Código<input class="field" id="pc" value="${esc(p.code)}"></label><label>Categoria<input class="field" id="pca" value="${esc(p.cat)}"></label><label>Estoque<input class="field" id="ps" type="number" min="0" step="1" value="${p.stock}"></label><label>Custo (R$)<input class="field" id="pco" type="number" min="0" step=".01" value="${p.cost}"></label><label>Venda (R$)<input class="field" id="pp" type="number" min="0" step=".01" value="${p.price}"></label><label>Estoque mínimo<input class="field" id="pm" type="number" min="0" step="1" value="${p.min}"></label></div><button class="primary full" onclick="saveProduct()">Salvar produto</button><button class="full" onclick="hideModal()">Cancelar</button>`)}
+async function saveProduct(){let name=document.getElementById('pn').value.trim();if(!name)return alert('Informe o nome.');let code=document.getElementById('pc').value.trim();if(code&&products.some(x=>String(x.code||'').trim()===code&&x.id!==editing))return alert('Já existe outro produto com esse código de barras.');let row={name,barcode:code||null,category:document.getElementById('pca').value.trim()||'Outros',stock:Math.max(0,+document.getElementById('ps').value||0),cost_price:Math.max(0,+document.getElementById('pco').value||0),sale_price:Math.max(0,+document.getElementById('pp').value||0),min_stock:Math.max(0,+document.getElementById('pm').value||0),active:true};let q=editing?db.from('products').update(row).eq('id',editing):db.from('products').insert(row);const {error}=await q;if(error)return alert('Erro ao salvar produto: '+error.message);hideModal();await loadCloud()}
+function renderStock(){let q=(document.getElementById('stockSearch').value||'').toLowerCase();document.getElementById('stockTable').innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)||String(p.code).includes(q)).map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.code)}</td><td class="${p.stock<=p.min?'danger':''}">${p.stock}${p.stock<=p.min?' · baixo':''}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td><button onclick="openProduct(${JSON.stringify(p.id)})">Editar</button></td></tr>`).join('')}
+function renderSales(){document.getElementById('salesTable').innerHTML=sales.map(s=>`<tr><td>${s.date}</td><td>${s.items}</td><td>${s.pay}</td><td>${money(s.total)}</td></tr>`).join('')||'<tr><td colspan="4">Nenhuma venda registrada.</td></tr>'}
+function metrics(){let s=sales.filter(x=>x.day===today());document.getElementById('mVendas').textContent=money(s.reduce((a,x)=>a+x.total,0));document.getElementById('mQtd').textContent=s.length;document.getElementById('mProd').textContent=products.length;document.getElementById('mBaixo').textContent=products.filter(p=>p.stock<=p.min).length}
+async function openCash(){if(cash?.open)return alert('Caixa já está aberto.');let amount=+document.getElementById('opening').value||0;if(amount<0)return alert('Valor inicial inválido.');const {data,error}=await db.from('cash_sessions').insert({opening_amount:amount,status:'open'}).select().single();if(error)return alert('Erro ao abrir caixa: '+error.message);cash={id:data.id,open:true,start:amount,date:dateTime(data.opened_at),day:today()};moves=[];renderAll()}
+async function cashMove(type){if(!cash?.open)return alert('Caixa fechado.');let amount=+document.getElementById('moveAmount').value,note=document.getElementById('moveNote').value.trim()||type;if(amount<=0)return alert('Informe um valor válido.');const {error}=await db.from('cash_movements').insert({cash_session_id:cash.id,movement_type:type==='entrada'?'in':'out',amount,description:note});if(error)return alert('Erro ao registrar movimentação: '+error.message);document.getElementById('moveAmount').value='';document.getElementById('moveNote').value='';await loadCloud()}
+function cashExpected(){let cashSales=sales.filter(s=>s.pay==='Dinheiro'&&s.day===cash?.day).reduce((a,s)=>a+s.total,0);return (cash?.start||0)+moves.filter(m=>m.type==='entrada').reduce((a,m)=>a+m.amount,0)-moves.filter(m=>m.type==='retirada').reduce((a,m)=>a+m.amount,0)+cashSales}
+async function closeCash(){if(!cash?.open)return alert('Caixa já está fechado.');let amount=cashExpected();if(!confirm('Fechar o caixa com saldo calculado de '+money(amount)+'?'))return;const {error}=await db.from('cash_sessions').update({status:'closed',closed_at:new Date().toISOString(),closing_amount:amount}).eq('id',cash.id);if(error)return alert('Erro ao fechar caixa: '+error.message);await loadCloud();alert('Caixa fechado. Saldo calculado: '+money(amount))}
+function renderCash(){let ms=moves;let ss=sales.filter(s=>s.pay==='Dinheiro'&&s.day===cash?.day);document.getElementById('cashStatus').textContent=cash?.open?'Aberto':'Fechado';document.getElementById('cashBalance').textContent=money(cash?cashExpected():0);document.getElementById('cashMoves').textContent=money(ms.reduce((a,m)=>a+(m.type==='entrada'?m.amount:-m.amount),0));document.getElementById('cashSales').textContent=money(ss.reduce((a,s)=>a+s.total,0));document.getElementById('cashLog').innerHTML=ms.slice().reverse().map(m=>`<div class="cartrow"><span>${esc(m.note)}<small>${m.date} · ${m.type}</small></span><b>${money(m.amount)}</b></div>`).join('')}
+async function openScanner(){if(!navigator.mediaDevices?.getUserMedia){showModal(`<h2>Leitura pela câmera</h2><p>Abra o sistema em HTTPS e permita o acesso à câmera.</p><button class="full" onclick="hideModal()">Fechar</button>`);return}if(!('BarcodeDetector'in window)){showModal(`<h2>Leitura pela câmera</h2><p>Este navegador não oferece leitura nativa. Use o leitor USB ou Chrome atualizado.</p><button class="full" onclick="hideModal()">Fechar</button>`);return}showModal(`<h2>Escanear produto</h2><video id="scannerVideo" class="scanner-video" autoplay muted playsinline></video><p id="scannerStatus" class="muted">Iniciando câmera…</p><div class="scan-actions"><button onclick="stopScanner();hideModal()">Cancelar</button></div>`);try{const wanted=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code'];const supported=await BarcodeDetector.getSupportedFormats();const formats=wanted.filter(f=>supported.includes(f));if(!formats.length)throw new Error('Nenhum formato compatível.');const detector=new BarcodeDetector({formats});scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const video=document.getElementById('scannerVideo');if(!video){stopScanner();return}video.srcObject=scannerStream;await video.play();scannerActive=true;const scan=async()=>{if(!scannerActive||!video.isConnected)return;try{const codes=await detector.detect(video);if(codes.length){const code=String(codes[0].rawValue||'').trim();stopScanner();hideModal();const p=products.find(x=>String(x.code).trim()===code);if(p){addCart(p.id);document.getElementById('search').value='';renderProducts();alert('Produto adicionado: '+p.name)}else{document.getElementById('search').value=code;renderProducts();alert('Código não cadastrado. Cadastre o produto: '+code)}return}}catch(e){const st=document.getElementById('scannerStatus');if(st)st.textContent='Mantenha o código dentro da imagem e aproxime a câmera.'}scannerFrame=requestAnimationFrame(scan)};scan()}catch(err){stopScanner();const st=document.getElementById('scannerStatus');if(st)st.textContent='Não foi possível iniciar: '+(err.message||'verifique a permissão da câmera.')}}
+function stopScanner(){scannerActive=false;if(scannerFrame)cancelAnimationFrame(scannerFrame);scannerFrame=null;if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null}}
+function showModal(s){document.getElementById('modalbox').innerHTML=s;document.getElementById('modal').classList.add('show');document.getElementById('modal').style.display='flex'}function hideModal(){stopScanner();document.getElementById('modal').classList.remove('show');document.getElementById('modal').style.display='none'}
+(async()=>{const {data,error}=await db.auth.getSession();if(error){authMessage(error.message);return}if(data.session)await enterApp(data.session.user)})();
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA indisponível:', err))); }
+</script></body></html>
