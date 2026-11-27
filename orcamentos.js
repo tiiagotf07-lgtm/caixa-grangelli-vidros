@@ -3,11 +3,11 @@
   const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
   // Aceita medidas digitadas no padrão brasileiro: 2.000 = 2000; 2.000,5 = 2000.5.
   function numeroBR(id){
-    const bruto=String($(id).value||'').trim().replace(/\\s/g,'');
+    const bruto=String($(id).value||'').trim().replace(/\s/g,'');
     if(!bruto) return 0;
     const normalizado=bruto.includes(',')
-      ? bruto.replace(/\\./g,'').replace(',','.')
-      : bruto.replace(/\\.(?=\\d{3}(?:\\D|$))/g,'');
+      ? bruto.replace(/\./g,'').replace(',','.')
+      : bruto.replace(/\.(?=\\d{3}(?:\\D|$))/g,'');
     const n=Number(normalizado);
     if(!Number.isFinite(n)) throw new Error('Confira o número informado em '+id+'.');
     return n;
