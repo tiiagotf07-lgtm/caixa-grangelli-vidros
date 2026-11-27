@@ -34,16 +34,31 @@
     $('orcItens').querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{itens.splice(Number(b.dataset.remove),1);render()}));
   }
   function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  $('orcMetodo').addEventListener('change',()=>{
+  function atualizarCamposMedida(){
     const m=$('orcMetodo').value;
-    $('orcLarguraWrap').style.display=(m==='linear'||m==='manual')?'none':'';
-    $('orcAlturaLabel').textContent=m==='linear'?'Comprimento':(m==='manual'?'Altura / comprimento':'Altura');
-    $('orcAltura').placeholder=m==='linear'?'Informe somente o comprimento':'Altura';
-    $('orcAltura').disabled=m==='manual';
-    $('orcLargura').disabled=m==='manual';
-    $('orcPreco').disabled=m==='manual';
-    $('orcManual').disabled=m!=='manual';
-  });
+    const largura=$('orcLargura');
+    const altura=$('orcAltura');
+    const manual=m==='manual';
+    $('orcLarguraWrap').style.display=(m==='linear'||manual)?'none':'';
+    $('orcAlturaLabel').textContent=m==='linear'?'Comprimento':'Altura';
+    altura.placeholder=m==='linear'?'Informe somente o comprimento':'Altura';
+    // Metro quadrado e perímetro precisam de largura e altura.
+    // Metro linear usa o campo Altura como Comprimento.
+    // Apenas preço manual bloqueia os campos de medida.
+    largura.disabled=manual;
+    altura.disabled=manual;
+    largura.readOnly=manual;
+    altura.readOnly=manual;
+    largura.removeAttribute('disabled');
+    altura.removeAttribute('disabled');
+    largura.disabled=manual;
+    altura.disabled=manual;
+    $('orcPreco').disabled=manual;
+    $('orcManual').disabled=!manual;
+    largura.setAttribute('aria-disabled',String(manual));
+    altura.setAttribute('aria-disabled',String(manual));
+  }
+  $('orcMetodo').addEventListener('change',atualizarCamposMedida);
   $('orcAdicionar').addEventListener('click',()=>{
     const descricao=$('orcDescricao').value.trim();
     if(!descricao){alert('Informe a descrição do serviço.');return;}
@@ -71,5 +86,5 @@
     w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Orçamento - Grangelli Vidros</title><style>body{font:15px Arial;color:#17364f;margin:32px}h1{color:#2878b8}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:12px;border-bottom:1px solid #c9e2f4}.total{text-align:right;font-size:22px;font-weight:bold;margin-top:24px}.muted{color:#55748c}</style><h1>GRANGELLI VIDROS</h1><h2>Orçamento</h2><p><b>Cliente:</b> '+cliente+'<br><b>Contato:</b> '+contato+'</p><table><thead><tr><th>Descrição</th><th>Qtd.</th><th>Valor</th></tr></thead><tbody>'+rows+'</tbody></table><p class="total">Total: '+total+'</p><p><b>Observações:</b> '+obs+'</p><p class="muted">Documento de orçamento. Valores sujeitos à confirmação.</p></html>');
     w.document.close();w.focus();w.print();
   });
-  $('orcMetodo').dispatchEvent(new Event('change'));
+  atualizarCamposMedida();
 })();
