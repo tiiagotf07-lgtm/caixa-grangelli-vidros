@@ -13,6 +13,7 @@
     return n;
   }
   let itens=[];
+  window.getOrcamentoAtual=()=>({itens:itens.map(x=>({...x})),total:itens.reduce((s,x)=>s+Number(x.preco||0),0)});
   function calcular(){
     const metodo=$('orcMetodo').value;
     const qtd=Math.max(1,Number($('orcQtd').value)||1);
