@@ -1,6 +1,17 @@
 (function(){
   const $=id=>document.getElementById(id);
   const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  // Aceita medidas digitadas no padrão brasileiro: 2.000 = 2000; 2.000,5 = 2000.5.
+  function numeroBR(id){
+    const bruto=String($(id).value||'').trim().replace(/\\s/g,'');
+    if(!bruto) return 0;
+    const normalizado=bruto.includes(',')
+      ? bruto.replace(/\\./g,'').replace(',','.')
+      : bruto.replace(/\\.(?=\\d{3}(?:\\D|$))/g,'');
+    const n=Number(normalizado);
+    if(!Number.isFinite(n)) throw new Error('Confira o número informado em '+id+'.');
+    return n;
+  }
   let itens=[];
   function calcular(){
     const metodo=$('orcMetodo').value;
@@ -8,12 +19,12 @@
     const unidade=$('orcUnidade').value;
     let base=0,descricaoBase='';
     try{
-      if(metodo==='m2'){base=calcularAreaM2(Number($('orcLargura').value),Number($('orcAltura').value),qtd,unidade);descricaoBase='m²';}
-      else if(metodo==='linear'){base=calcularMetroLinear(Number($('orcAltura').value),qtd,unidade);descricaoBase='m linear';}
-      else if(metodo==='perimetro'){base=calcularPerimetroLinear(Number($('orcLargura').value),Number($('orcAltura').value),qtd,unidade);descricaoBase='m linear';}
-      else {base=Number($('orcManual').value)||0;descricaoBase='manual';}
+      if(metodo==='m2'){base=calcularAreaM2(numeroBR('orcLargura'),numeroBR('orcAltura'),qtd,unidade);descricaoBase='m²';}
+      else if(metodo==='linear'){base=calcularMetroLinear(numeroBR('orcAltura'),qtd,unidade);descricaoBase='m linear';}
+      else if(metodo==='perimetro'){base=calcularPerimetroLinear(numeroBR('orcLargura'),numeroBR('orcAltura'),qtd,unidade);descricaoBase='m linear';}
+      else {base=numeroBR('orcManual');descricaoBase='manual';}
     }catch(e){throw e;}
-    const preco=metodo==='manual'?base:base*(Number($('orcPreco').value)||0);
+    const preco=metodo==='manual'?base:base*numeroBR('orcPreco');
     return {base,descricaoBase,preco,qtd,metodo};
   }
   function render(){
@@ -24,8 +35,11 @@
   function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   $('orcMetodo').addEventListener('change',()=>{
     const m=$('orcMetodo').value;
-    $('orcLargura').disabled=m==='linear'||m==='manual';
+    $('orcLarguraWrap').style.display=(m==='linear'||m==='manual')?'none':'';
+    $('orcAlturaLabel').textContent=m==='linear'?'Comprimento':(m==='manual'?'Altura / comprimento':'Altura');
+    $('orcAltura').placeholder=m==='linear'?'Informe somente o comprimento':'Altura';
     $('orcAltura').disabled=m==='manual';
+    $('orcLargura').disabled=m==='manual';
     $('orcPreco').disabled=m==='manual';
     $('orcManual').disabled=m!=='manual';
   });
@@ -35,7 +49,10 @@
     try{
       const c=calcular();
       if(c.preco<0||!Number.isFinite(c.preco)){alert('Confira os valores informados.');return;}
-      const medidas=$('orcMetodo').value==='manual'?'Não informadas':$('orcLargura').value+' × '+$('orcAltura').value+' '+$('orcUnidade').value;
+      const metodoAtual=$('orcMetodo').value;
+      const medidas=metodoAtual==='manual'?'Não informadas':metodoAtual==='linear'
+        ? $('orcAltura').value+' '+$('orcUnidade').value
+        : $('orcLargura').value+' × '+$('orcAltura').value+' '+$('orcUnidade').value;
       itens.push({descricao,medidas,qtd:c.qtd,base:c.base,preco:c.preco,unidadeBase:c.descricaoBase});
       $('orcDescricao').value='';render();
     }catch(e){alert(e.message||'Confira as medidas.');}
