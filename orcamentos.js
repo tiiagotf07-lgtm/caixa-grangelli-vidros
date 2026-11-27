@@ -40,7 +40,8 @@
     const altura=$('orcAltura');
     const manual=m==='manual';
     $('orcLarguraWrap').style.display=(m==='linear'||manual)?'none':'';
-    $('orcAlturaLabel').textContent=m==='linear'?'Comprimento':'Altura';
+    // Atualiza somente o texto do rótulo; não substitui o input filho.
+    $('orcAlturaLabel').firstChild.nodeValue=m==='linear'?'Comprimento':'Altura';
     altura.placeholder=m==='linear'?'Informe somente o comprimento':'Altura';
     // Metro quadrado e perímetro precisam de largura e altura.
     // Metro linear usa o campo Altura como Comprimento.
