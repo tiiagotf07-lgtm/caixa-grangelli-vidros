@@ -7,7 +7,7 @@
     if(!bruto) return 0;
     const normalizado=bruto.includes(',')
       ? bruto.replace(/\./g,'').replace(',','.')
-      : bruto.replace(/\.(?=\\d{3}(?:\\D|$))/g,'');
+      : bruto.replace(/\.(?=\d{3}(?:\D|$))/g,'');
     const n=Number(normalizado);
     if(!Number.isFinite(n)) throw new Error('Confira o número informado em '+id+'.');
     return n;
