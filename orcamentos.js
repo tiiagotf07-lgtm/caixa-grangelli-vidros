@@ -134,7 +134,7 @@
 
   // Formata telefone brasileiro enquanto o usuário digita, preservando DDD editável.
   $('orcContato').addEventListener('input',e=>{
-    const d=e.target.value.replace(/\\D/g,'').slice(0,11);
+    const d=e.target.value.replace(/\D/g,'').slice(0,11);
     if(!d){e.target.value='';return;}
     const ddd=d.slice(0,2), resto=d.slice(2);
     e.target.value='('+ddd+') '+(resto.length>4
