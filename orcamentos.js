@@ -76,12 +76,59 @@
     if(!itens.length){alert('Adicione pelo menos um item.');return;}
     const cliente=escapeHtml($('orcCliente').value||'Não informado');
     const contato=escapeHtml($('orcContato').value||'Não informado');
+    const cpf=escapeHtml($('orcCpf').value||'Não informado');
+    const endereco=escapeHtml($('orcEndereco').value||'Não informado');
     const obs=escapeHtml($('orcObs').value||'—');
-    const rows=itens.map(x=>'<tr><td>'+escapeHtml(x.descricao)+'</td><td>'+x.qtd+'</td><td>'+money(x.preco)+'</td></tr>').join('');
+    const pagamento=escapeHtml($('orcPagamento')?.value||'A combinar');
+    const entrega=$('orcPrazoEntrega')?.value||'';
+    const instalacao=$('orcDataInstalacao')?.value||'';
+    const dataBR=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'A combinar';
+    const rows=itens.map(x=>'<tr><td>'+escapeHtml(x.descricao)+'</td><td>'+escapeHtml(x.medidas)+'</td><td>'+x.qtd+'</td><td>'+money(x.preco)+'</td></tr>').join('');
     const total=money(itens.reduce((s,x)=>s+x.preco,0));
+    const numero='ORC-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
     const w=window.open('','_blank');
     if(!w){alert('Permita a abertura de janelas para imprimir.');return;}
-    w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Orçamento - Grangelli Vidros</title><style>body{font:15px Arial;color:#17364f;margin:32px}h1{color:#2878b8}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:12px;border-bottom:1px solid #c9e2f4}.total{text-align:right;font-size:22px;font-weight:bold;margin-top:24px}.muted{color:#55748c}</style><h1>GRANGELLI VIDROS</h1><h2>Orçamento</h2><p><b>Cliente:</b> '+cliente+'<br><b>Contato:</b> '+contato+'</p><table><thead><tr><th>Descrição</th><th>Qtd.</th><th>Valor</th></tr></thead><tbody>'+rows+'</tbody></table><p class="total">Total: '+total+'</p><p><b>Observações:</b> '+obs+'</p><p class="muted">Documento de orçamento. Valores sujeitos à confirmação.</p></html>');
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Orçamento - Granguelli Vidros</title>
+    <style>
+      @page{size:A4;margin:16mm}*{box-sizing:border-box}
+      body{font:13px Arial,sans-serif;color:#17364f;margin:0}
+      .cabecalho{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #55a8df;padding:0 0 14px;margin-bottom:20px}
+      .marca{font-size:27px;font-weight:800;letter-spacing:.5px;color:#176da8;line-height:1.1}
+      .marca small{display:block;font-size:11px;letter-spacing:3px;color:#5799c5;margin-top:5px}
+      .predios{width:112px;height:78px;display:block}
+      .numero{text-align:right;font-size:11px;color:#55748c;margin-top:2px}
+      h2{font-size:19px;color:#176da8;margin:0 0 14px}
+      .dados{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;padding:12px;background:#f0f8fd;border:1px solid #d1e7f5;border-radius:8px}
+      .dados p{margin:0;line-height:1.55}.secao{margin-top:18px;font-weight:bold;color:#176da8}
+      table{width:100%;border-collapse:collapse;margin-top:8px}th{background:#eaf5fc;color:#245b7d}
+      th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #d5e8f4}
+      .total{text-align:right;font-size:22px;font-weight:bold;color:#176da8;margin-top:20px}
+      .condicoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+      .condicoes div{padding:12px;background:#f5faff;border:1px solid #d5e8f4;border-radius:7px}
+      .obs{white-space:pre-wrap;line-height:1.5}.rodape{margin-top:28px;padding-top:10px;border-top:1px solid #d5e8f4;color:#6a879b;font-size:10px;text-align:center}
+      @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style></head><body>
+    <header class="cabecalho">
+      <div class="marca">GRANGUELLI VIDROS<small>VIDRAÇARIA</small></div>
+      <div><svg class="predios" viewBox="0 0 140 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Desenho de prédios"><path d="M8 86V40h30v46M42 86V16h36v70M82 86V31h27v55M113 86V49h19v37" fill="#d8efff" stroke="#247db6" stroke-width="3"/><path d="M17 50h8m-8 12h8m-8 12h8M52 29h8m8 0h8M52 43h8m8 0h8M52 57h8m8 0h8M52 71h8m8 0h8M90 43h8m-8 13h8m23 3h5m-5 12h5" stroke="#247db6" stroke-width="3" stroke-linecap="round"/><path d="M4 87h132" stroke="#247db6" stroke-width="4" stroke-linecap="round"/></svg><div class="numero">${numero}</div></div>
+    </header>
+    <h2>ORÇAMENTO</h2>
+    <div class="dados">
+      <p><b>Cliente:</b> ${cliente}</p><p><b>Contato:</b> ${contato}</p>
+      <p><b>CPF:</b> ${cpf}</p><p><b>Endereço:</b> ${endereco}</p>
+    </div>
+    <div class="secao">ITENS DO ORÇAMENTO</div>
+    <table><thead><tr><th>Descrição</th><th>Medidas</th><th>Qtd.</th><th>Valor</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="total">TOTAL: ${total}</div>
+    <div class="secao">PAGAMENTO E PRAZOS</div>
+    <div class="condicoes">
+      <div><b>Forma de pagamento</b><br>${pagamento}</div>
+      <div><b>Prazo de entrega</b><br>${dataBR(entrega)}</div>
+      <div><b>Instalação prevista</b><br>${dataBR(instalacao)}</div>
+    </div>
+    <div class="secao">OBSERVAÇÕES</div><p class="obs">${obs}</p>
+    <div class="rodape">GRANGUELLI VIDROS · Orçamento sujeito à confirmação das medidas e condições combinadas.</div>
+    </body></html>`);
     w.document.close();w.focus();w.print();
   });
   atualizarCamposMedida();
