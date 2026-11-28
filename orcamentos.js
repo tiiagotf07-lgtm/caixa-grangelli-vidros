@@ -221,6 +221,11 @@
       .servicos{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
       .servico{display:inline-block;border:1px solid #9ccbe8;border-radius:14px;padding:4px 9px;background:#f5fbff;font-size:11px}
       .titulo-servicos{font-size:11px;font-weight:bold;color:#176da8;margin-top:9px}
+      .especificacoes{margin-top:12px;padding:9px 10px;border:1px solid #b9d8eb;border-radius:6px}
+      .grupo-opcoes{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}
+      .opcao{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#17364f}
+      .quadrado{display:inline-block;width:13px;height:13px;border:1.4px solid #244b63;background:#fff;vertical-align:middle;flex:none}
+      .subtitulo{font-size:11px;font-weight:bold;color:#176da8;margin-top:8px}
       @media print{html,body{height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     </style></head><body>
     <header class="cabecalho">
@@ -234,6 +239,23 @@
     </div>
     <div class="titulo-servicos">SERVIÇOS SOLICITADOS</div>
     <div class="servicos">${servicos}</div>
+    <section class="especificacoes">
+      <div class="subtitulo">ESPESSURA DO VIDRO</div>
+      <div class="grupo-opcoes">
+        <span class="opcao"><i class="quadrado"></i> 8 mm</span>
+        <span class="opcao"><i class="quadrado"></i> 10 mm</span>
+        <span class="opcao"><i class="quadrado"></i> 12 mm</span>
+      </div>
+      <div class="subtitulo">COR / ACABAMENTO DO VIDRO</div>
+      <div class="grupo-opcoes">
+        <span class="opcao"><i class="quadrado"></i> Fumê</span>
+        <span class="opcao"><i class="quadrado"></i> Verde</span>
+        <span class="opcao"><i class="quadrado"></i> Incolor</span>
+        <span class="opcao"><i class="quadrado"></i> Bronze</span>
+        <span class="opcao"><i class="quadrado"></i> Jateado</span>
+        <span class="opcao"><i class="quadrado"></i> Película</span>
+      </div>
+    </section>
     </body></html>`);
     w.document.close();w.focus();w.print();
   });
