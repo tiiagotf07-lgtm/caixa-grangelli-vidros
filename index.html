@@ -75,10 +75,10 @@ table td { border-color:#dcecf7 !important; }
 <h2>Orçamentos</h2><p class="muted">Monte uma proposta sem gravar dados no banco nesta primeira etapa.</p>
 <div class="formgrid">
 <label>Cliente<input class="field" id="orcCliente" placeholder="Nome do cliente"></label>
-<label>Contato<input class="field" id="orcContato" placeholder="Telefone ou WhatsApp"></label>
+<label>Contato (DDD + telefone)<input class="field" id="orcContato" type="tel" inputmode="numeric" maxlength="15" placeholder="(19) 99999-9999" autocomplete="tel"></label>
 <label>CPF do cliente<input class="field" id="orcCpf" inputmode="numeric" placeholder="CPF"></label>
 <label>Endereço completo<input class="field" id="orcEndereco" placeholder="Rua, número, bairro, cidade"></label>
-<label>Prazo de entrega<input class="field" id="orcPrazoEntrega" type="date"></label>
+<label>Situação do pagamento<select class="field" id="orcStatusPagamento"><option>Não pago</option><option>Pago</option></select></label>
 <label>Forma de pagamento<select class="field" id="orcPagamento"><option value="">A combinar</option><option>Pix</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Dinheiro</option></select></label>
 <label>Data prevista da instalação<input class="field" id="orcDataInstalacao" type="date"></label>
 <label>Descrição do serviço<input class="field" id="orcDescricao" placeholder="Ex.: Box de banheiro"></label>
@@ -103,7 +103,7 @@ table td { border-color:#dcecf7 !important; }
 <div class="modal" id="modal" style="display:none"><div class="modalbox" id="modalbox"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script src="./calculadora-vidro.js"></script>
-<script src="./orcamentos.js?v=20261128-1"></script>
+<script src="./orcamentos.js?v=20261128-2"></script>
 <script src="./servicos-aprovados.js"></script>
 <script>
 const SUPABASE_URL='https://keskbxjhijbcqvkfvsaf.supabase.co';
