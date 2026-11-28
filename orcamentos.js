@@ -255,6 +255,15 @@
         <span class="opcao"><i class="quadrado"></i> Jateado</span>
         <span class="opcao"><i class="quadrado"></i> Película</span>
       </div>
+      <div class="subtitulo">COR DO PERFIL DE ALUMÍNIO</div>
+      <div class="grupo-opcoes">
+        <span class="opcao"><i class="quadrado"></i> Branco</span>
+        <span class="opcao"><i class="quadrado"></i> Preto</span>
+        <span class="opcao"><i class="quadrado"></i> Cinza</span>
+        <span class="opcao"><i class="quadrado"></i> Cromado</span>
+        <span class="opcao"><i class="quadrado"></i> Rosé</span>
+        <span class="opcao"><i class="quadrado"></i> Dourado</span>
+      </div>
     </section>
     </body></html>`);
     w.document.close();w.focus();w.print();
