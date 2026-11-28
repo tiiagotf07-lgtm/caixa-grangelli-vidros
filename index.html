@@ -60,7 +60,7 @@ table td { border-color:#dcecf7 !important; }
  </div>
 </section>
 <header id="appHeader" style="display:none"><div><div class="brand">NEXUS <b>CAIXA</b></div><div class="sub">GRANGELLI VIDROS · CAIXA DE VIDRAÇARIA</div></div>
-<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="orcamentos">Orçamentos</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
+<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Pedido de compra</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
 <main id="appMain" style="display:none">
 <section id="venda" class="view active">
 <div class="metrics"><div class="metric"><small>Vendas de hoje</small><strong id="mVendas">R$ 0,00</strong></div><div class="metric"><small>Quantidade de vendas</small><strong id="mQtd">0</strong></div><div class="metric"><small>Produtos cadastrados</small><strong id="mProd">0</strong></div><div class="metric"><small>Estoque baixo</small><strong id="mBaixo">0</strong></div></div>
@@ -88,7 +88,7 @@ table td { border-color:#dcecf7 !important; }
 </section>
 <section id="orcamentos" class="view">
 <div class="card">
-<h2>Orçamentos</h2><p class="muted">Monte uma proposta sem gravar dados no banco nesta primeira etapa.</p>
+<h2>Pedido de compra</h2><p class="muted">Monte a proposta de compra com medidas, valores e condições combinadas.</p>
 <div class="formgrid">
 <label>Cliente<input class="field" id="orcCliente" placeholder="Nome do cliente"></label>
 <label>Contato (DDD + telefone)<input class="field" id="orcContato" type="tel" inputmode="numeric" maxlength="15" placeholder="(19) 99999-9999" autocomplete="tel"></label>
@@ -119,7 +119,7 @@ table td { border-color:#dcecf7 !important; }
 <div class="modal" id="modal" style="display:none"><div class="modalbox" id="modalbox"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script src="./calculadora-vidro.js"></script>
-<script src="./orcamentos.js?v=20261128-5"></script>
+<script src="./orcamentos.js?v=20261128-6"></script>
 <script src="./servicos-aprovados.js"></script>
 <script>
 const SUPABASE_URL='https://keskbxjhijbcqvkfvsaf.supabase.co';
