@@ -165,7 +165,7 @@
     }));
   }
   function formatarTelefone(campo){
-    const d=campo.value.replace(/\\D/g,'').slice(0,11);
+    const d=campo.value.replace(/\D/g,'').slice(0,11);
     if(!d){campo.value='';return;}
     const ddd=d.slice(0,2), resto=d.slice(2);
     campo.value='('+ddd+') '+(resto.length>4
