@@ -79,8 +79,8 @@
     const cpf=escapeHtml($('orcCpf').value||'Não informado');
     const endereco=escapeHtml($('orcEndereco').value||'Não informado');
     const obs=escapeHtml($('orcObs').value||'—');
+    const statusPagamento=escapeHtml($('orcStatusPagamento')?.value||'Não pago');
     const pagamento=escapeHtml($('orcPagamento')?.value||'A combinar');
-    const entrega=$('orcPrazoEntrega')?.value||'';
     const instalacao=$('orcDataInstalacao')?.value||'';
     const dataBR=v=>v?new Date(v+'T12:00:00').toLocaleDateString('pt-BR'):'A combinar';
     const rows=itens.map(x=>'<tr><td>'+escapeHtml(x.descricao)+'</td><td>'+escapeHtml(x.medidas)+'</td><td>'+x.qtd+'</td><td>'+money(x.preco)+'</td></tr>').join('');
@@ -122,14 +122,24 @@
     <div class="total">TOTAL: ${total}</div>
     <div class="secao">PAGAMENTO E PRAZOS</div>
     <div class="condicoes">
+      <div><b>Situação do pagamento</b><br>${statusPagamento}</div>
       <div><b>Forma de pagamento</b><br>${pagamento}</div>
-      <div><b>Prazo de entrega</b><br>${dataBR(entrega)}</div>
       <div><b>Instalação prevista</b><br>${dataBR(instalacao)}</div>
     </div>
     <div class="secao">OBSERVAÇÕES</div><p class="obs">${obs}</p>
     <div class="rodape">GRANGUELLI VIDROS · Orçamento sujeito à confirmação das medidas e condições combinadas.</div>
     </body></html>`);
     w.document.close();w.focus();w.print();
+  });
+
+  // Formata telefone brasileiro enquanto o usuário digita, preservando DDD editável.
+  $('orcContato').addEventListener('input',e=>{
+    const d=e.target.value.replace(/\\D/g,'').slice(0,11);
+    if(!d){e.target.value='';return;}
+    const ddd=d.slice(0,2), resto=d.slice(2);
+    e.target.value='('+ddd+') '+(resto.length>4
+      ? resto.slice(0,resto.length>8?5:4)+'-'+resto.slice(resto.length>8?5:4)
+      : resto);
   });
   atualizarCamposMedida();
 })();
