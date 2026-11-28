@@ -60,7 +60,7 @@ table td { border-color:#dcecf7 !important; }
  </div>
 </section>
 <header id="appHeader" style="display:none"><div><div class="brand">NEXUS <b>CAIXA</b></div><div class="sub">GRANGELLI VIDROS · CAIXA DE VIDRAÇARIA</div></div>
-<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Orçamentos</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
+<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="orcamentos">Orçamentos</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
 <main id="appMain" style="display:none">
 <section id="venda" class="view active">
 <div class="metrics"><div class="metric"><small>Vendas de hoje</small><strong id="mVendas">R$ 0,00</strong></div><div class="metric"><small>Quantidade de vendas</small><strong id="mQtd">0</strong></div><div class="metric"><small>Produtos cadastrados</small><strong id="mProd">0</strong></div><div class="metric"><small>Estoque baixo</small><strong id="mBaixo">0</strong></div></div>
@@ -70,7 +70,7 @@ table td { border-color:#dcecf7 !important; }
 <section id="estoque" class="view"><div class="card"><div class="toolbar"><input class="field" id="stockSearch" placeholder="Filtrar produtos…"><button class="primary" onclick="openProduct()">＋ Cadastrar produto</button></div><div class="tablewrap"><table><thead><tr><th>Produto</th><th>Código</th><th>Estoque</th><th>Custo</th><th>Preço</th><th></th></tr></thead><tbody id="stockTable"></tbody></table></div></div></section>
 <section id="historico" class="view"><div class="card"><h2>Histórico de vendas</h2><div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>Itens</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></section>
 <section id="caixa" class="view"><div class="metrics"><div class="metric"><small>Status</small><strong id="cashStatus">Fechado</strong></div><div class="metric"><small>Saldo calculado</small><strong id="cashBalance">R$ 0,00</strong></div><div class="metric"><small>Entradas/retiradas</small><strong id="cashMoves">R$ 0,00</strong></div><div class="metric"><small>Vendas em dinheiro</small><strong id="cashSales">R$ 0,00</strong></div></div><div class="card"><h2>Movimentação do caixa</h2><input class="field" id="opening" type="number" placeholder="Valor inicial em dinheiro"><button class="primary" onclick="openCash()">Abrir caixa</button><hr style="border-color:var(--line);margin:18px 0"><div class="toolbar"><input class="field" id="moveAmount" type="number" placeholder="Valor"><input class="field" id="moveNote" placeholder="Motivo"></div><button onclick="cashMove('entrada')">＋ Reforço</button> <button onclick="cashMove('retirada')">− Sangria</button> <button class="danger" onclick="closeCash()">Fechar caixa</button><div id="cashLog" style="margin-top:18px"></div></div></section>
-<section id="orcamentos" class="view">
+<section id="pedido-orcamento" class="view">
 <div class="card" style="margin-bottom:14px">
 <h2>Pedido de orçamento</h2>
 <p class="muted">Cadastre os dados do cliente e selecione um ou mais tipos de serviço.</p>
@@ -85,6 +85,8 @@ table td { border-color:#dcecf7 !important; }
 <div class="toolbar" style="margin-top:12px"><button class="primary" id="pedidoUsarNoOrcamento">Usar no orçamento</button><button id="pedidoLimpar">Limpar pedido</button></div>
 <p class="muted" style="font-size:12px;margin-bottom:0">Ao usar no orçamento, os dados do cliente e os serviços selecionados serão preenchidos nos campos do orçamento abaixo.</p>
 </div>
+</section>
+<section id="orcamentos" class="view">
 <div class="card">
 <h2>Orçamentos</h2><p class="muted">Monte uma proposta sem gravar dados no banco nesta primeira etapa.</p>
 <div class="formgrid">
