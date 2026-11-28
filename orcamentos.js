@@ -189,6 +189,58 @@
     $('pedidoCliente').value='';$('pedidoTelefone').value='';$('pedidoEndereco').value='';
     $('pedidoBuscaServico').value='';servicosSelecionados=[];renderPedidoServicos();
   });
+
+  // Gera uma ficha de medição independente para o profissional levar ao local.
+  const pedidoAcoes=$('pedidoLimpar').parentElement;
+  const pedidoImprimir=document.createElement('button');
+  pedidoImprimir.type='button';
+  pedidoImprimir.className='primary';
+  pedidoImprimir.textContent='Imprimir ficha de medição';
+  pedidoAcoes.appendChild(pedidoImprimir);
+  pedidoImprimir.addEventListener('click',()=>{
+    const cliente=$('pedidoCliente').value.trim();
+    const telefone=$('pedidoTelefone').value.trim();
+    const endereco=$('pedidoEndereco').value.trim();
+    if(!cliente){alert('Informe o nome do cliente antes de imprimir.');$('pedidoCliente').focus();return;}
+    if(!servicosSelecionados.length){alert('Selecione pelo menos um serviço antes de imprimir.');$('pedidoBuscaServico').focus();return;}
+    const w=window.open('','_blank');
+    if(!w){alert('Permita a abertura de janelas para imprimir a ficha de medição.');return;}
+    const linhas=servicosSelecionados.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+escapeHtml(s)+'</td><td></td><td></td><td></td><td></td></tr>').join('');
+    w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de medição - Grangelli Vidros</title>
+    <style>
+      @page{size:A4;margin:15mm}*{box-sizing:border-box}
+      body{font:13px Arial,sans-serif;color:#17364f;margin:0}
+      header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #55a8df;padding-bottom:12px;margin-bottom:18px}
+      h1{font-size:23px;color:#176da8;margin:0}header small{display:block;letter-spacing:2px;color:#5799c5;margin-top:4px}
+      .tag{font-size:11px;color:#55748c;text-align:right}
+      h2{font-size:17px;color:#176da8;margin:0 0 10px}
+      .dados{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;padding:13px;background:#f0f8fd;border:1px solid #d1e7f5;border-radius:7px}
+      .dados p{margin:0;line-height:1.5}.wide{grid-column:1/-1}
+      .secao{margin-top:20px;font-weight:bold;color:#176da8}
+      table{width:100%;border-collapse:collapse;margin-top:8px}
+      th{background:#eaf5fc;color:#245b7d}
+      th,td{border:1px solid #cbdfea;text-align:left;padding:10px 8px;height:43px}
+      td:nth-child(1){width:7%;text-align:center}td:nth-child(2){width:27%}
+      .observacoes{height:95px;border:1px solid #cbdfea;margin-top:8px;padding:10px}
+      .assinaturas{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin-top:42px}
+      .linha{border-top:1px solid #6b8799;padding-top:7px;text-align:center;font-size:11px}
+      footer{margin-top:24px;border-top:1px solid #d5e8f4;padding-top:9px;text-align:center;color:#6a879b;font-size:10px}
+      @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    </style></head><body>
+    <header><div><h1>GRANGELLI VIDROS</h1><small>FICHA DE MEDIÇÃO</small></div><div class="tag">PEDIDO DE ORÇAMENTO<br>Levar para visita técnica</div></header>
+    <h2>DADOS DO CLIENTE</h2>
+    <div class="dados">
+      <p><b>Cliente:</b> ${escapeHtml(cliente)}</p><p><b>Telefone:</b> ${escapeHtml(telefone||'Não informado')}</p>
+      <p class="wide"><b>Endereço:</b> ${escapeHtml(endereco||'Não informado')}</p>
+    </div>
+    <div class="secao">SERVIÇOS E MEDIDAS</div>
+    <table><thead><tr><th>#</th><th>Serviço</th><th>Largura</th><th>Altura</th><th>Qtd.</th><th>Observações</th></tr></thead><tbody>${linhas}</tbody></table>
+    <div class="secao">ANOTAÇÕES GERAIS</div><div class="observacoes"></div>
+    <div class="assinaturas"><div class="linha">Responsável pela medição</div><div class="linha">Data da medição</div></div>
+    <footer>GRANGELLI VIDROS · Ficha para levantamento de medidas no local</footer>
+    </body></html>`);
+    w.document.close();w.focus();w.print();
+  });
   renderPedidoServicos();
   atualizarCamposMedida();
 })();
