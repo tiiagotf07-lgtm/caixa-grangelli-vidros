@@ -141,5 +141,54 @@
       ? resto.slice(0,resto.length>8?5:4)+'-'+resto.slice(resto.length>8?5:4)
       : resto);
   });
+  // Pedido de orçamento: busca com seleção múltipla e etiquetas removíveis.
+  const servicosPedido=['Box','Espelho','Sacada','Guarda-corpo','Corrimão','Vidro comum','Vidro temperado','Meio esquadria'];
+  let servicosSelecionados=[];
+  function renderPedidoServicos(){
+    const busca=($('pedidoBuscaServico').value||'').trim().toLocaleLowerCase('pt-BR');
+    const resultados=servicosPedido.filter(s=>s.toLocaleLowerCase('pt-BR').includes(busca));
+    $('pedidoResultados').innerHTML=resultados.map(s=>{
+      const marcado=servicosSelecionados.includes(s);
+      return '<button type="button" data-servico="'+escapeHtml(s)+'" style="'+(marcado?'background:#2f83c5;color:white;border-color:#2f83c5;':'')+'">'+(marcado?'✓ ':'＋ ')+escapeHtml(s)+'</button>';
+    }).join('')||'<span class="muted">Nenhum serviço encontrado.</span>';
+    $('pedidoSelecionados').innerHTML=servicosSelecionados.length
+      ? servicosSelecionados.map(s=>'<button type="button" data-remover-servico="'+escapeHtml(s)+'" class="primary">'+escapeHtml(s)+' ×</button>').join('')
+      : '<span class="muted">Nenhum serviço selecionado.</span>';
+    $('pedidoResultados').querySelectorAll('[data-servico]').forEach(b=>b.addEventListener('click',()=>{
+      const s=b.getAttribute('data-servico');
+      servicosSelecionados=servicosSelecionados.includes(s)?servicosSelecionados.filter(x=>x!==s):[...servicosSelecionados,s];
+      renderPedidoServicos();
+    }));
+    $('pedidoSelecionados').querySelectorAll('[data-remover-servico]').forEach(b=>b.addEventListener('click',()=>{
+      servicosSelecionados=servicosSelecionados.filter(x=>x!==b.getAttribute('data-remover-servico'));
+      renderPedidoServicos();
+    }));
+  }
+  function formatarTelefone(campo){
+    const d=campo.value.replace(/\\D/g,'').slice(0,11);
+    if(!d){campo.value='';return;}
+    const ddd=d.slice(0,2), resto=d.slice(2);
+    campo.value='('+ddd+') '+(resto.length>4
+      ? resto.slice(0,resto.length>8?5:4)+'-'+resto.slice(resto.length>8?5:4)
+      : resto);
+  }
+  $('pedidoBuscaServico').addEventListener('input',renderPedidoServicos);
+  $('pedidoTelefone').addEventListener('input',e=>formatarTelefone(e.target));
+  $('pedidoUsarNoOrcamento').addEventListener('click',()=>{
+    const nome=$('pedidoCliente').value.trim();
+    if(!nome){alert('Informe o nome do cliente no pedido.');$('pedidoCliente').focus();return;}
+    if(!servicosSelecionados.length){alert('Selecione pelo menos um serviço.');$('pedidoBuscaServico').focus();return;}
+    $('orcCliente').value=nome;
+    $('orcContato').value=$('pedidoTelefone').value;
+    $('orcEndereco').value=$('pedidoEndereco').value;
+    $('orcDescricao').value=servicosSelecionados.join(', ');
+    $('orcDescricao').focus();
+    alert('Dados do cliente e serviços enviados para os campos do orçamento. Confira as medidas e os valores antes de imprimir.');
+  });
+  $('pedidoLimpar').addEventListener('click',()=>{
+    $('pedidoCliente').value='';$('pedidoTelefone').value='';$('pedidoEndereco').value='';
+    $('pedidoBuscaServico').value='';servicosSelecionados=[];renderPedidoServicos();
+  });
+  renderPedidoServicos();
   atualizarCamposMedida();
 })();
