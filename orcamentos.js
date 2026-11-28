@@ -183,7 +183,7 @@
     $('orcEndereco').value=$('pedidoEndereco').value;
     $('orcDescricao').value=servicosSelecionados.join(', ');
     $('orcDescricao').focus();
-    alert('Dados do cliente e serviços enviados para os campos do orçamento. Confira as medidas e os valores antes de imprimir.');
+    alert('Dados do cliente e serviços enviados para os campos do pedido de compra. Confira as medidas e os valores antes de imprimir.');
   });
   $('pedidoLimpar').addEventListener('click',()=>{
     $('pedidoCliente').value='';$('pedidoTelefone').value='';$('pedidoEndereco').value='';
