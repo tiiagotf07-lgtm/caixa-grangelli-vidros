@@ -71,6 +71,20 @@ table td { border-color:#dcecf7 !important; }
 <section id="historico" class="view"><div class="card"><h2>Histórico de vendas</h2><div class="tablewrap"><table><thead><tr><th>Data/hora</th><th>Itens</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="salesTable"></tbody></table></div></div></section>
 <section id="caixa" class="view"><div class="metrics"><div class="metric"><small>Status</small><strong id="cashStatus">Fechado</strong></div><div class="metric"><small>Saldo calculado</small><strong id="cashBalance">R$ 0,00</strong></div><div class="metric"><small>Entradas/retiradas</small><strong id="cashMoves">R$ 0,00</strong></div><div class="metric"><small>Vendas em dinheiro</small><strong id="cashSales">R$ 0,00</strong></div></div><div class="card"><h2>Movimentação do caixa</h2><input class="field" id="opening" type="number" placeholder="Valor inicial em dinheiro"><button class="primary" onclick="openCash()">Abrir caixa</button><hr style="border-color:var(--line);margin:18px 0"><div class="toolbar"><input class="field" id="moveAmount" type="number" placeholder="Valor"><input class="field" id="moveNote" placeholder="Motivo"></div><button onclick="cashMove('entrada')">＋ Reforço</button> <button onclick="cashMove('retirada')">− Sangria</button> <button class="danger" onclick="closeCash()">Fechar caixa</button><div id="cashLog" style="margin-top:18px"></div></div></section>
 <section id="orcamentos" class="view">
+<div class="card" style="margin-bottom:14px">
+<h2>Pedido de orçamento</h2>
+<p class="muted">Cadastre os dados do cliente e selecione um ou mais tipos de serviço.</p>
+<div class="formgrid">
+<label>Nome do cliente<input class="field" id="pedidoCliente" placeholder="Nome completo"></label>
+<label>Telefone<input class="field" id="pedidoTelefone" type="tel" inputmode="numeric" maxlength="15" placeholder="(19) 99999-9999"></label>
+<label style="grid-column:1/-1">Endereço<input class="field" id="pedidoEndereco" placeholder="Rua, número, bairro e cidade"></label>
+</div>
+<label style="display:block;margin-top:12px;color:var(--muted);font-size:12px">Pesquisar serviços<input class="field" id="pedidoBuscaServico" placeholder="Digite para pesquisar: box, espelho, sacada..."></label>
+<div id="pedidoResultados" class="categories" style="margin-top:10px"></div>
+<div style="margin-top:12px"><small class="muted">Serviços selecionados</small><div id="pedidoSelecionados" class="categories" style="margin-top:8px"><span class="muted">Nenhum serviço selecionado.</span></div></div>
+<div class="toolbar" style="margin-top:12px"><button class="primary" id="pedidoUsarNoOrcamento">Usar no orçamento</button><button id="pedidoLimpar">Limpar pedido</button></div>
+<p class="muted" style="font-size:12px;margin-bottom:0">Ao usar no orçamento, os dados do cliente e os serviços selecionados serão preenchidos nos campos do orçamento abaixo.</p>
+</div>
 <div class="card">
 <h2>Orçamentos</h2><p class="muted">Monte uma proposta sem gravar dados no banco nesta primeira etapa.</p>
 <div class="formgrid">
