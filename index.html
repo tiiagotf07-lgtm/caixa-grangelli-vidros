@@ -234,6 +234,8 @@ function stopScanner(){scannerActive=false;if(scannerFrame)cancelAnimationFrame(
 function showModal(s){document.getElementById('modalbox').innerHTML=s;document.getElementById('modal').classList.add('show');document.getElementById('modal').style.display='flex'}function hideModal(){stopScanner();document.getElementById('modal').classList.remove('show');document.getElementById('modal').style.display='none'}
 (async()=>{const {data,error}=await db.auth.getSession();if(error){authMessage(error.message);return}if(data.session)await enterApp(data.session.user)})();
 </script>
+<script src="./projetos.js"></script>
+<script src="./projeto-a4.js"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA indisponível:', err))); }
 </script></body></html>
