@@ -16,6 +16,8 @@
   {id:'bandeira-fixa',name:'Bandeira fixa',category:'Fixos',hardware:'Suportes a definir',note:'Definir apoio superior/lateral e encontro com a porta.'}
  ];
  let selected=catalog[0];
+ const form=$('projTipo')?.closest('.card');
+ if(form&&!$('projCatalogo')){const panel=document.createElement('div');panel.id='projCatalogo';panel.className='card';panel.style.margin='14px 0';panel.innerHTML='<h3>Catálogo de modelos</h3><p class="muted">Escolha uma tipologia para iniciar o desenho esquemático.</p>';const grid=form.querySelector('.formgrid');form.insertBefore(panel,grid);const drawing=document.createElement('div');drawing.id='projDesenho';drawing.style.cssText='max-width:520px;margin:14px 0';panel.after(drawing);const note=document.createElement('p');note.id='projModeloNota';note.className='muted';drawing.after(note);}
  const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const read=()=>({
   tipo:$('projTipo').value, ferragem:selected.hardware,
