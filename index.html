@@ -60,7 +60,7 @@ table td { border-color:#dcecf7 !important; }
  </div>
 </section>
 <header id="appHeader" style="display:none"><div><div class="brand">NEXUS <b>CAIXA</b></div><div class="sub">GRANGELLI VIDROS · CAIXA DE VIDRAÇARIA</div></div>
-<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Pedido de compra</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
+<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Pedido de compra</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="projetos">Projetos</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
 <main id="appMain" style="display:none">
 <section id="venda" class="view active">
 <div class="metrics"><div class="metric"><small>Vendas de hoje</small><strong id="mVendas">R$ 0,00</strong></div><div class="metric"><small>Quantidade de vendas</small><strong id="mQtd">0</strong></div><div class="metric"><small>Produtos cadastrados</small><strong id="mProd">0</strong></div><div class="metric"><small>Estoque baixo</small><strong id="mBaixo">0</strong></div></div>
@@ -113,7 +113,47 @@ table td { border-color:#dcecf7 !important; }
 <div class="toolbar" style="margin-top:12px"><button class="primary" id="orcImprimir">Imprimir orçamento</button><button id="orcAprovar">Aprovar e registrar serviço</button></div>
 <p class="muted" style="font-size:12px">Rascunho local: os dados não são enviados ao Supabase e podem ser perdidos ao atualizar a página.</p>
 </div></section>
-<section id="projetos" class="view" hidden></section>
+<section id="projetos" class="view">
+<div class="card">
+<h2>Projetos de vidro temperado</h2>
+<p class="muted">Montagem técnica inicial. As medidas de fabricação só serão calculadas depois de confirmar os descontos e as cotas da ferragem exata.</p>
+<div class="formgrid">
+<label>Tipo de projeto<select class="field" id="projTipo"><option value="porta-abrir">Porta de abrir · 1 folha</option></select></label>
+<label>Sistema de ferragem<input class="field" id="projFerragem" value="AL · Kit 01" readonly></label>
+<label>Largura do vão (mm)<input class="field" id="projLargura" type="number" min="1" value="1000"></label>
+<label>Altura do vão (mm)<input class="field" id="projAltura" type="number" min="1" value="2100"></label>
+<label>Espessura do vidro<select class="field" id="projEspessura"><option value="8">8 mm</option><option value="10">10 mm</option><option value="12">12 mm</option></select></label>
+<label>Cor do vidro<select class="field" id="projCor"><option>Incolor</option><option>Verde</option><option>Fumê</option><option>Bronze</option></select></label>
+</div>
+<h3 style="margin-top:20px">Parâmetros técnicos confirmados</h3>
+<p class="muted">Informe os descontos totais do vão para obter a dimensão final. Deixe em branco enquanto não tiver a ficha técnica da ferragem.</p>
+<div class="formgrid">
+<label>Desconto total na largura (mm)<input class="field" id="projDescL" type="number" min="0" step="0.1" placeholder="A confirmar"></label>
+<label>Desconto total na altura (mm)<input class="field" id="projDescA" type="number" min="0" step="0.1" placeholder="A confirmar"></label>
+<label>Referência / revisão da ficha técnica<input class="field" id="projReferencia" placeholder="Ex.: catálogo, página e revisão"></label>
+<label>Observações técnicas<input class="field" id="projObs" placeholder="Lado de abertura, sentido, condição do vão..."></label>
+</div>
+<div class="toolbar" style="margin-top:14px;flex-wrap:wrap">
+<button class="primary" id="projCalcular">Validar medidas</button><button id="projImprimir">Imprimir ficha do projeto</button><button id="projLimpar">Limpar</button>
+</div>
+<div id="projResultado" class="card" style="margin-top:14px;background:rgba(225,242,255,.55)">
+<strong>Medidas do vão informadas</strong><p id="projMedidas">1.000 × 2.100 mm</p>
+<p id="projStatus" class="muted">Descontos técnicos ainda não informados. Medida final do vidro bloqueada.</p>
+</div>
+<div style="margin-top:16px;max-width:520px">
+<svg viewBox="0 0 420 300" role="img" aria-label="Esquema ilustrativo de porta de abrir com uma folha" style="width:100%;height:auto;background:#f8fcff;border:1px solid #c9e2f4;border-radius:12px">
+<rect x="100" y="25" width="220" height="245" fill="none" stroke="#315d7b" stroke-width="5"/>
+<rect x="106" y="31" width="208" height="233" fill="#9ed7f5" fill-opacity=".35" stroke="#2f83c5" stroke-width="2"/>
+<path d="M106 31 L314 264" stroke="#2f83c5" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="297" cy="150" r="5" fill="#315d7b"/>
+<path d="M320 31 h18 M320 264 h18 M330 31 v233" stroke="#315d7b" stroke-width="1.5"/>
+<text x="210" y="16" text-anchor="middle" font-size="12" fill="#17364f">VÃO · ESQUEMA</text>
+<text x="345" y="150" font-size="11" fill="#17364f" transform="rotate(90 345 150)">Altura</text>
+<text x="210" y="289" text-anchor="middle" font-size="11" fill="#17364f">Largura</text>
+</svg>
+<small class="muted">Desenho apenas ilustrativo, sem escala e sem cotas de furação.</small>
+</div>
+</div></section>
 <section id="servicos" class="view"><div class="card"><h2>Serviços aprovados</h2><p class="muted">Ordens registradas na nuvem. Selecione uma para imprimir.</p><div class="tablewrap"><table><thead><tr><th>Ordem</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Aprovado em</th><th>Entrega</th><th></th></tr></thead><tbody id="servicosTable"><tr><td colspan="7">Carregando...</td></tr></tbody></table></div><button class="full" id="servicosAtualizar">Atualizar lista</button></div></section>
 <div class="notice">Conectado ao banco de dados em nuvem. Use HTTPS para a câmera. Este sistema não emite NFC-e/SAT e ainda precisa de validação operacional, backup e homologação fiscal antes de ser usado como sistema fiscal oficial.</div>
 </main>
@@ -122,6 +162,7 @@ table td { border-color:#dcecf7 !important; }
 <script src="./calculadora-vidro.js"></script>
 <script src="./orcamentos.js?v=20261128-9"></script>
 <script src="./servicos-aprovados.js"></script>
+<script src="./projetos.js"></script>
 
 <script>
 const SUPABASE_URL='https://keskbxjhijbcqvkfvsaf.supabase.co';
