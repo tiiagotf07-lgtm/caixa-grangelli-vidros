@@ -1,5 +1,5 @@
-const CACHE_NAME = 'caixa-grangelli-vidros-v6';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './fiscal.js'];
+const CACHE_NAME = 'caixa-grangelli-vidros-v7';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png', './fiscal.js', './projetos-engenharia.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
