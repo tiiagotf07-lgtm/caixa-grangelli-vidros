@@ -11,7 +11,7 @@ const catalog=[
 const all=catalog.flatMap(g=>g.items);
 const storeKey='nexus_grangelli_projetos_v2';
 let discounts={},current=null,activeGroup='Portas';
-try{discounts=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch(_){}
+try{discounts=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};if(!Object.keys(discounts).length){const legacy=JSON.parse(localStorage.getItem('nexus_grangelli_descontos_projetos_v1')||'{}')||{};Object.entries(legacy).forEach(([name,d])=>{discounts[name]={width:Number(d.largura??d.width??0),height:Number(d.altura??d.height??0)}});if(Object.keys(discounts).length)localStorage.setItem(storeKey,JSON.stringify(discounts));}}catch(_){}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const field=(label,id,type='text',placeholder='')=>'<label class="p-field">'+label+'<input class="field" id="'+id+'" type="'+type+'" placeholder="'+placeholder+'"></label>';
 const select=(label,id,opts)=>'<label class="p-field">'+label+'<select class="field" id="'+id+'">'+opts.map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
