@@ -56,6 +56,7 @@
   $('engStatus').textContent='Prévia calculada: '+mm(gw)+' × '+mm(gh)+'. Folga e transpasse ficam registrados como parâmetros, mas não são aplicados à dimensão até confirmar a regra do sistema.';
   $('engTabela').innerHTML='<tr><td>Peça 01</td><td>'+mm(gw)+'</td><td>'+mm(gh)+'</td><td>'+area.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+'</td></tr>';
   $('engDesenho').innerHTML='<svg viewBox="0 0 560 430" role="img" aria-label="Desenho esquemático do vidro" style="width:100%;background:#f8fcff;border:1px solid #c9e2f4;border-radius:12px"><text x="280" y="24" text-anchor="middle" font-size="16" fill="#17364f">'+esc(current().name)+'</text><rect x="150" y="48" width="250" height="320" fill="#b9e5fa" fill-opacity=".35" stroke="#315d7b" stroke-width="4"/><path d="M138 48h-12m12 320h-12m-6-320v320M400 48h16m-16 320h16m8-320v320M150 382v14m250-14v14m-250 8h250" stroke="#315d7b" fill="none" stroke-width="1.5"/><text x="270" y="421" text-anchor="middle" font-size="13" fill="#17364f">Largura: '+mm(gw)+'</text><text x="440" y="215" font-size="13" fill="#17364f" transform="rotate(90 440 215)">Altura: '+mm(gh)+'</text></svg>';
+  return true;
  }
  function save(){
   const m=current(), all=JSON.parse(localStorage.getItem(key)||'{}'), p={};
