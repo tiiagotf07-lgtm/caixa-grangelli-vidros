@@ -116,28 +116,35 @@ table td { border-color:#dcecf7 !important; }
 <section id="servicos" class="view"><div class="card"><h2>Serviços aprovados</h2><p class="muted">Ordens registradas na nuvem. Selecione uma para imprimir.</p><div class="tablewrap"><table><thead><tr><th>Ordem</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Aprovado em</th><th>Entrega</th><th></th></tr></thead><tbody id="servicosTable"><tr><td colspan="7">Carregando...</td></tr></tbody></table></div><button class="full" id="servicosAtualizar">Atualizar lista</button></div></section>
 <section id="projetos" class="view">
 <div class="card">
-<h2>Projetos de vidraçaria</h2>
-<p class="muted">Área inicial da biblioteca Grangelli. Escolha uma categoria para organizar o projeto.</p>
-<div class="categories" id="projectCategories">
-<button type="button" class="active" data-project="Portas">Portas</button>
-<button type="button" data-project="Janelas">Janelas</button>
-<button type="button" data-project="Boxes">Boxes</button>
-<button type="button" data-project="Espelhos">Espelhos</button>
-<button type="button" data-project="Vidros fixos">Vidros fixos</button>
-<button type="button" data-project="Sacadas">Sacadas</button>
-</div>
-<h3 id="projectType">Portas</h3>
-<div class="formgrid">
-<label>Nome do projeto<input class="field" id="projectName" placeholder="Ex.: Porta da sala"></label>
-<label>Modelo<input class="field" id="projectModel" placeholder="Informe o modelo"></label>
-<label>Largura do vão (mm)<input class="field" id="projectWidth" type="number" min="0" step="1"></label>
-<label>Altura do vão (mm)<input class="field" id="projectHeight" type="number" min="0" step="1"></label>
-<label>Desconto (mm)<input class="field" id="projectDiscount" type="number" min="0" step="0.1" value="0"></label>
-<label>Folga (mm)<input class="field" id="projectClearance" type="number" min="0" step="0.1" value="0"></label>
-<label>Transpasse (mm)<input class="field" id="projectOverlap" type="number" min="0" step="0.1" value="0"></label>
-<label>Observações<input class="field" id="projectNotes" placeholder="Ferragens, cor, espessura..."></label>
-</div>
-<p class="muted" style="margin-top:14px">Atenção: esta é a estrutura inicial da aba. Os cálculos automáticos por modelo, catálogos técnicos e desenho/PDF para fábrica ainda precisam ser cadastrados e validados com as regras e ferragens de cada sistema. Nenhuma medida de fabricação será presumida nesta etapa.</p>
+ <h2>Projetos · Engenharia de vidro</h2>
+ <p class="muted">Biblioteca inicial de tipologias para vidro temperado. Escolha o modelo, informe o vão e configure os parâmetros técnicos confirmados pela sua vidraçaria/fabricante.</p>
+ <div class="formgrid">
+  <label>Categoria<select class="field" id="engCategoria"><option>Portas</option><option>Janelas</option><option>Boxes</option><option>Espelhos</option><option>Vidros fixos</option><option>Sacadas</option></select></label>
+  <label>Modelo<select class="field" id="engModelo"></select></label>
+  <label>Nome/obra<input class="field" id="engObra" placeholder="Ex.: Porta da sala"></label>
+  <label>Referência do sistema/ferragem<input class="field" id="engSistema" placeholder="Fabricante, linha e kit"></label>
+  <label>Largura do vão (mm)<input class="field" id="engLargura" type="number" min="1" step="1"></label>
+  <label>Altura do vão (mm)<input class="field" id="engAltura" type="number" min="1" step="1"></label>
+  <label>Quantidade de peças<input class="field" id="engPecas" type="number" min="1" step="1" value="1"></label>
+  <label>Espessura<select class="field" id="engEspessura"><option>8</option><option>10</option><option>12</option><option>4</option><option>6</option></select></label>
+  <label>Cor do vidro<select class="field" id="engCor"><option>Incolor</option><option>Fumê</option><option>Verde</option><option>Bronze</option><option>Jateado</option><option>Espelho</option></select></label>
+  <label>Desconto total na largura (mm)<input class="field" id="engDescL" type="number" min="0" step="0.1" placeholder="Preencher conforme sistema"></label>
+  <label>Desconto total na altura (mm)<input class="field" id="engDescA" type="number" min="0" step="0.1" placeholder="Preencher conforme sistema"></label>
+  <label>Folga adicional (mm)<input class="field" id="engFolga" type="number" min="0" step="0.1" value="0"></label>
+  <label>Transpasse (mm)<input class="field" id="engTranspasse" type="number" min="0" step="0.1" value="0"></label>
+  <label>Puxador — entre furos (mm)<input class="field" id="engPuxador" type="number" min="0" step="1" value="300"></label>
+  <label>Cota vertical de referência (mm)<input class="field" id="engCotaVertical" type="number" min="0" step="1" value="1050"></label>
+ </div>
+ <div class="toolbar" style="margin-top:14px;flex-wrap:wrap">
+  <button class="primary" id="engCalcular">Calcular prévia</button>
+  <button id="engSalvarPadrao">Salvar parâmetros deste modelo</button>
+  <button id="engLimpar">Limpar</button>
+  <button id="engPdf">Gerar PDF A4</button>
+ </div>
+ <p class="muted" id="engStatus" aria-live="polite">Informe as medidas e os descontos técnicos confirmados para calcular.</p>
+ <div id="engDesenho" style="max-width:650px;margin:16px auto"></div>
+ <div class="tablewrap"><table><thead><tr><th>Peça</th><th>Largura calculada</th><th>Altura calculada</th><th>Área (m²)</th></tr></thead><tbody id="engTabela"><tr><td colspan="4" class="muted">Aguardando cálculo.</td></tr></tbody></table></div>
+ <p class="notice">Importante: os recursos públicos do Meu Vidraceiro confirmam biblioteca de projetos, cálculo automático e relatório para têmpera, mas não publicam as fórmulas de cada tipologia. Por isso, os descontos e folgas desta versão são configuráveis e começam sem valores presumidos. A prévia não é ordem de têmpera: furações, recortes, limites do kit e cotas de borda precisam ser conferidos na ficha técnica do fabricante antes da fabricação.</p>
 </div>
 </section>
 <section id="whatsapp" class="view"><div class="card" style="max-width:760px;margin:auto"><h2>WhatsApp</h2><p>Converse com seus clientes pelo WhatsApp Web, sem sair da rotina do NEXUS CAIXA.</p><p class="muted">Por segurança, o WhatsApp não permite que a conversa seja incorporada dentro de outra página. O botão abaixo abre o site oficial em uma nova guia. Se já estiver conectado, suas conversas aparecerão lá.</p><button class="primary full" onclick="openWhatsApp()">Abrir WhatsApp Web</button><p class="muted" style="font-size:12px;margin-bottom:0">No celular, o navegador pode oferecer abrir o aplicativo WhatsApp. No computador, talvez seja necessário ler o QR Code para conectar.</p></div></section>
@@ -145,7 +152,7 @@ table td { border-color:#dcecf7 !important; }
 </main>
 <div class="modal" id="modal" style="display:none"><div class="modalbox" id="modalbox"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="./calculadora-vidro.js"></script>
+<script src="./calculadora-vidro.js"></script>\n<script src="./projetos-engenharia.js?v=20261130-1"></script>
 <script src="./orcamentos.js?v=20261128-9"></script>
 <script src="./servicos-aprovados.js"></script>
 <script src="./fiscal.js?v=20261130-1"></script>
