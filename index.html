@@ -60,7 +60,7 @@ table td { border-color:#dcecf7 !important; }
  </div>
 </section>
 <header id="appHeader" style="display:none"><div><div class="brand">NEXUS <b>CAIXA</b></div><div class="sub">GRANGELLI VIDROS · CAIXA DE VIDRAÇARIA</div></div>
-<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Pedido de compra</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="projetos">Projetos</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
+<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Pedido de compra</button><button data-view="pedido-orcamento">Pedido de orçamento</button><button data-view="servicos">Serviços aprovados</button><button onclick="signOut()">Sair</button></nav></header>
 <main id="appMain" style="display:none">
 <section id="venda" class="view active">
 <div class="metrics"><div class="metric"><small>Vendas de hoje</small><strong id="mVendas">R$ 0,00</strong></div><div class="metric"><small>Quantidade de vendas</small><strong id="mQtd">0</strong></div><div class="metric"><small>Produtos cadastrados</small><strong id="mProd">0</strong></div><div class="metric"><small>Estoque baixo</small><strong id="mBaixo">0</strong></div></div>
@@ -113,32 +113,7 @@ table td { border-color:#dcecf7 !important; }
 <div class="toolbar" style="margin-top:12px"><button class="primary" id="orcImprimir">Imprimir orçamento</button><button id="orcAprovar">Aprovar e registrar serviço</button></div>
 <p class="muted" style="font-size:12px">Rascunho local: os dados não são enviados ao Supabase e podem ser perdidos ao atualizar a página.</p>
 </div></section>
-<section id="projetos" class="view">
-<div class="card">
-<h2>Projetos técnicos</h2><p class="muted">Configure os descontos de cada modelo e calcule as medidas finais para fabricação.</p>
-<div class="formgrid">
-<label>Nome do cliente<input class="field" id="projCliente" placeholder="Nome do cliente"></label>
-<label>Tipo de projeto<select class="field" id="projTipo"><option value="Portas">Portas</option><option value="Janelas">Janelas</option><option value="Outros">Outros</option></select></label>
-<label>Modelo<select class="field" id="projModelo"></select></label>
-<label>Cor do vidro<select class="field" id="projCor"><option>Incolor</option><option>Fumê</option><option>Verde</option><option>Bronze</option><option>Jateado</option></select></label>
-<label>Espessura<select class="field" id="projEspessura"><option>8 mm</option><option>10 mm</option><option>12 mm</option><option>4 mm</option><option>6 mm</option></select></label>
-<label>Largura do vão (mm)<input class="field" id="projLargura" type="number" min="0" step="1" placeholder="Ex.: 1200"></label>
-<label>Altura do vão (mm)<input class="field" id="projAltura" type="number" min="0" step="1" placeholder="Ex.: 2100"></label>
-<label>Quantidade<input class="field" id="projQtd" type="number" min="1" step="1" value="1"></label>
-</div>
-<div class="card" style="margin-top:14px;background:rgba(225,242,255,.55)">
-<h3 style="margin-top:0">Descontos de fabricação por modelo</h3>
-<p class="muted">Selecione um modelo, informe os descontos em milímetros e salve. Cada modelo guarda sua própria largura e altura.</p>
-<div class="formgrid">
-<label>Desconto na largura (mm)<input class="field" id="projDescL" type="number" min="0" step="1" placeholder="Informe o desconto"></label>
-<label>Desconto na altura (mm)<input class="field" id="projDescA" type="number" min="0" step="1" placeholder="Informe o desconto"></label>
-</div>
-<button class="primary" id="projSalvarDesc" style="margin-top:10px">Salvar desconto deste modelo</button>
-<span id="projStatus" class="muted" style="margin-left:8px"></span>
-</div>
-<div class="toolbar" style="margin-top:14px"><button class="primary" id="projCalcular">Calcular medidas</button><button id="projPdf">Gerar PDF do projeto</button></div>
-<div id="projResultado" class="card" style="margin-top:12px"><p class="muted">Informe as medidas e calcule para ver o resultado.</p></div>
-</div></section>
+<section id="projetos" class="view" hidden></section>
 <section id="servicos" class="view"><div class="card"><h2>Serviços aprovados</h2><p class="muted">Ordens registradas na nuvem. Selecione uma para imprimir.</p><div class="tablewrap"><table><thead><tr><th>Ordem</th><th>Cliente</th><th>Serviço</th><th>Valor</th><th>Aprovado em</th><th>Entrega</th><th></th></tr></thead><tbody id="servicosTable"><tr><td colspan="7">Carregando...</td></tr></tbody></table></div><button class="full" id="servicosAtualizar">Atualizar lista</button></div></section>
 <div class="notice">Conectado ao banco de dados em nuvem. Use HTTPS para a câmera. Este sistema não emite NFC-e/SAT e ainda precisa de validação operacional, backup e homologação fiscal antes de ser usado como sistema fiscal oficial.</div>
 </main>
@@ -147,7 +122,7 @@ table td { border-color:#dcecf7 !important; }
 <script src="./calculadora-vidro.js"></script>
 <script src="./orcamentos.js?v=20261128-9"></script>
 <script src="./servicos-aprovados.js"></script>
-<script src="./projetos.js?v=20261130-3"></script>
+
 <script>
 const SUPABASE_URL='https://keskbxjhijbcqvkfvsaf.supabase.co';
 const SUPABASE_KEY='sb_publishable_QLbguv53BaGgr7LmA77XTw_9qhpcJov';
