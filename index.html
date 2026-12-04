@@ -54,6 +54,12 @@ table td { border-color:#dcecf7 !important; }
 #boxProjectCard .box-piece strong{display:block;margin-top:7px}
 #boxProjectCard .box-piece small{color:var(--muted)}
 @media(max-width:520px){#boxProjectCard .box-piece{width:42%;min-width:115px}}
+
+/* Controle de horas */
+.hours-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.hours-form{max-width:900px}
+.hours-note{font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:650px){.hours-summary{grid-template-columns:1fr}}
 </style></head>
 <body>
 <section id="loginGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
@@ -68,7 +74,7 @@ table td { border-color:#dcecf7 !important; }
  </div>
 </section>
 <header id="appHeader" style="display:none"><div><div class="brand">NEXUS <b>CAIXA</b></div><div class="sub">GRANGELLI VIDROS · CAIXA DE VIDRAÇARIA</div></div>
-<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Orçamentos</button><button data-view="projetos">Projetos</button><button data-view="contas">Contas a pagar</button><button onclick="signOut()">Sair</button></nav></header>
+<nav><button class="active" data-view="venda">Frente de caixa</button><button data-view="estoque">Produtos & estoque</button><button data-view="historico">Vendas</button><button data-view="caixa">Caixa</button><button data-view="orcamentos">Projetos</button><button data-view="projetos">Orçamentos</button><button data-view="contas">Contas a pagar</button><button onclick="signOut()">Sair</button></nav></header>
 <main id="appMain" style="display:none">
 <section id="venda" class="view active">
 <div class="metrics"><div class="metric"><small>Vendas de hoje</small><strong id="mVendas">R$ 0,00</strong></div><div class="metric"><small>Quantidade de vendas</small><strong id="mQtd">0</strong></div><div class="metric"><small>Produtos cadastrados</small><strong id="mProd">0</strong></div><div class="metric"><small>Estoque baixo</small><strong id="mBaixo">0</strong></div></div>
@@ -94,6 +100,37 @@ table td { border-color:#dcecf7 !important; }
 <p class="muted" id="boxAviso" style="font-size:12px"></p>
 </div></section>
 <section id="orcamentos" class="view"><div class="card" style="margin-top:16px"><h2>Orçamento de vidraçaria</h2><p class="muted">Monte o orçamento por m², metro linear ou unidade. O PDF do cliente mostra somente o valor, sem medidas.</p><div class="formgrid"><label>Cliente<input class="field" id="qCliente" placeholder="Nome do cliente"></label><label>Contato<input class="field" id="qContato" placeholder="Telefone / WhatsApp"></label><label>Serviço<select class="field" id="qServico"><option>Box de banheiro</option><option>Espelho</option><option>Janela / porta</option><option>Vidro temperado</option><option>Sacada</option><option>Manutenção / instalação</option><option>Outro</option></select></label><label>Tipo de cálculo<select class="field" id="qTipo" onchange="quoteMode()"><option value="m2">Metro quadrado (m²)</option><option value="linear">Metro linear (m)</option><option value="un">Unidade / serviço</option></select></label><label id="qLarguraLabel">Largura (m)<input class="field" id="qLargura" type="number" min="0" step=".001" value="1"></label><label id="qAlturaLabel">Altura (m)<input class="field" id="qAltura" type="number" min="0" step=".001" value="2"></label><label>Quantidade<input class="field" id="qQtd" type="number" min="1" step="1" value="1"></label><label>Preço por m² / m / unidade (R$)<input class="field" id="qPreco" type="number" min="0" step=".01" value="0"></label><label>Instalação / adicionais (R$)<input class="field" id="qExtra" type="number" min="0" step=".01" value="0"></label><label>Desconto (R$)<input class="field" id="qDesc" type="number" min="0" step=".01" value="0"></label><label>Validade<input class="field" id="qValidade" value="7 dias"></label><label style="grid-column:1/-1">Observações<input class="field" id="qObs" placeholder="Prazo, acabamento, condições..."></label></div><div class="total">TOTAL <span id="qTotal">R$ 0,00</span></div><div class="toolbar"><button class="primary" onclick="buildQuote()">Atualizar cálculo</button><button onclick="printClientQuote()">Gerar PDF para cliente</button><button onclick="showProject()">Projeto interno / medidas</button></div><div id="qStatus" class="muted"></div></div><div class="card" id="projectPanel" style="display:none;margin-top:16px"><h2>Projeto interno</h2><p class="muted">Este resumo técnico é interno. As medidas não são incluídas no PDF comercial.</p><div id="projectDrawing"></div><div id="projectDetails"></div><button onclick="printInternalProject()">Imprimir projeto técnico</button></div></section>
+
+<section id="horas" class="view">
+ <div class="hours-summary">
+  <div class="metric"><small>Horas extras registradas</small><strong id="heTotalHoras">0h</strong></div>
+  <div class="metric"><small>Valor calculado</small><strong id="heTotalValor">R$ 0,00</strong></div>
+  <div class="metric"><small>Lançamentos</small><strong id="heQtd">0</strong></div>
+ </div>
+ <div class="card hours-form">
+  <h2>Controle de Horas</h2>
+  <p class="muted">Registre as horas extras por funcionário. O valor-hora é calculado usando o salário cadastrado em Contas a Pagar, categoria Salários, dividido por 220 horas mensais.</p>
+  <div class="formgrid">
+   <label>Funcionário<select class="field" id="heFuncionario"><option value="">Carregando funcionários…</option></select></label>
+   <label>Data<input class="field" id="heData" type="date"></label>
+   <label>Início<input class="field" id="heInicio" type="time" value="18:00"></label>
+   <label>Término<input class="field" id="heFim" type="time" value="20:00"></label>
+   <label>Intervalo (minutos)<input class="field" id="heIntervalo" type="number" min="0" step="5" value="0"></label>
+   <label>Adicional<select class="field" id="hePercentual"><option value="50">50%</option><option value="100">100%</option></select></label>
+  </div>
+  <div class="card" style="margin-top:14px">
+   <div class="muted">Prévia do cálculo</div>
+   <div class="total"><span id="heHorasCalc">0h</span><span id="heValorCalc">R$ 0,00</span></div>
+   <div id="heDetalhe" class="muted">Selecione um funcionário cadastrado em Contas a Pagar na categoria Salários.</div>
+  </div>
+  <button class="primary" style="margin-top:12px" onclick="heSalvar()">＋ Registrar hora extra</button>
+  <p class="hours-note">Os registros ficam salvos neste navegador. O cadastro de funcionários e salários continua exclusivamente em Contas a Pagar.</p>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="toolbar"><h2 style="margin:0;flex:1">Histórico de horas extras</h2><select class="field" id="heFiltroFuncionario" style="max-width:240px"><option value="">Todos os funcionários</option></select></div>
+  <div class="tablewrap"><table><thead><tr><th>Data</th><th>Funcionário</th><th>Horas</th><th>Adicional</th><th>Valor</th><th></th></tr></thead><tbody id="heTabela"></tbody></table></div>
+ </div>
+</section>
 <section id="contas" class="view"><div class="metrics"><div class="metric"><small>Total pendente</small><strong id="apPendente">R$ 0,00</strong></div><div class="metric"><small>Vencidas</small><strong id="apVencidas">0</strong></div><div class="metric"><small>Vencem em 7 dias</small><strong id="apSemana">0</strong></div><div class="metric"><small>Contas cadastradas</small><strong id="apQtd">0</strong></div></div><div class="card"><h2>Contas a pagar</h2><p class="muted">Área de teste. Cadastre despesas e acompanhe vencimentos.</p><div class="formgrid"><label>Descrição / conta<input class="field" id="apDescricao" placeholder="Ex.: energia, aluguel, fornecedor"></label><label>Fornecedor<input class="field" id="apFornecedor" placeholder="Nome do fornecedor"></label><label>Categoria<select class="field" id="apCategoria"><option>Fornecedor</option><option>Aluguel</option><option>Água / energia</option><option>Internet / telefone</option><option>Impostos</option><option>Salários</option><option>Manutenção</option><option>Outros</option></select></label><label>Valor (R$)<input class="field" id="apValor" type="number" min="0.01" step=".01"></label><label>Vencimento<input class="field" id="apVencimento" type="date"></label><label>Observação<input class="field" id="apObs" placeholder="Número do boleto, parcela..."></label></div><button class="primary" onclick="apSalvar()">＋ Adicionar conta</button><div class="toolbar" style="margin-top:18px"><input class="field" id="apBusca" placeholder="Buscar conta ou fornecedor"><select class="field" id="apFiltro"><option value="todas">Todas</option><option value="pendente">Pendentes</option><option value="paga">Pagas</option><option value="vencida">Vencidas</option></select></div><div class="tablewrap"><table><thead><tr><th>Conta</th><th>Fornecedor</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="apTabela"></tbody></table></div></div><p class="muted" style="margin-top:12px">Prévia: a integração com o banco e os lançamentos financeiros será ativada na próxima etapa.</p></section>
 <div class="notice">Conectado ao banco de dados em nuvem. Use HTTPS para a câmera. Este sistema não emite NFC-e/SAT e ainda precisa de validação operacional, backup e homologação fiscal antes de ser usado como sistema fiscal oficial.</div>
 </main>
@@ -259,4 +296,72 @@ document.getElementById('apFiltro').addEventListener('change',apRender);
 document.querySelectorAll('nav button[data-view]').forEach(b=>{let prior=b.onclick;b.onclick=()=>{if(prior)prior.call(b);if(b.dataset.view==='contas')apRender()}});
 document.querySelectorAll('nav button[data-view]').forEach(b=>{const old=b.onclick;b.onclick=()=>{if(old)old.call(b);if(b.dataset.view==='orcamentos')buildQuote()}})
 boxAtualizar();
-</script></body></html>
+</script><script>
+
+/* Controle de Horas: funcionários e salários vêm da área Contas a Pagar */
+let heRegistros = [];
+try { heRegistros = JSON.parse(localStorage.getItem('grangelli_horas_extras_v1') || '[]'); } catch(e) { heRegistros = []; }
+let heFuncionarios = [];
+const heHoje = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+function heCarregarFuncionarios(){
+ const mapa=new Map();
+ (apContas||[]).filter(c=>String(c.category||'').toLowerCase().includes('salário')).forEach(c=>{
+  const nome=String(c.supplier||c.description||'').trim();
+  const salario=Number(c.amount)||0;
+  if(nome && salario>0 && !mapa.has(nome)) mapa.set(nome,{nome,salario});
+ });
+ heFuncionarios=Array.from(mapa.values()).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ const opts=heFuncionarios.map(f=>'<option value="'+esc(f.nome)+'">'+esc(f.nome)+'</option>').join('');
+ const select=document.getElementById('heFuncionario');
+ const filtro=document.getElementById('heFiltroFuncionario');
+ if(select) select.innerHTML='<option value="">Selecione o funcionário</option>'+opts;
+ if(filtro){const atual=filtro.value;filtro.innerHTML='<option value="">Todos os funcionários</option>'+opts;filtro.value=atual;}
+}
+function heCalcular(){
+ const nome=document.getElementById('heFuncionario')?.value||'';
+ const f=heFuncionarios.find(x=>x.nome===nome);
+ const inicio=document.getElementById('heInicio')?.value||'';
+ const fim=document.getElementById('heFim')?.value||'';
+ const intervalo=Math.max(0,Number(document.getElementById('heIntervalo')?.value)||0);
+ const percentual=Number(document.getElementById('hePercentual')?.value)||50;
+ let minutos=0;
+ if(inicio&&fim){
+  const [ih,im]=inicio.split(':').map(Number),[fh,fm]=fim.split(':').map(Number);
+  minutos=(fh*60+fm)-(ih*60+im); if(minutos<0)minutos+=1440;
+  minutos=Math.max(0,minutos-intervalo);
+ }
+ const horas=minutos/60, valorHora=f?f.salario/220:0, valor=horas*valorHora*(1+percentual/100);
+ document.getElementById('heHorasCalc').textContent=horas.toLocaleString('pt-BR',{maximumFractionDigits:2})+'h';
+ document.getElementById('heValorCalc').textContent=money(valor);
+ document.getElementById('heDetalhe').textContent=f?'Salário base: '+money(f.salario)+' · Hora normal: '+money(valorHora)+' · Adicional: '+percentual+'%':'Selecione um funcionário com salário cadastrado em Contas a Pagar.';
+ return {nome,horas,valor,percentual,valorHora,minutos};
+}
+function heRender(){
+ const filtro=document.getElementById('heFiltroFuncionario')?.value||'';
+ const lista=heRegistros.filter(r=>!filtro||r.nome===filtro).slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+ const horas=lista.reduce((s,r)=>s+Number(r.horas||0),0),valor=lista.reduce((s,r)=>s+Number(r.valor||0),0);
+ document.getElementById('heTotalHoras').textContent=horas.toLocaleString('pt-BR',{maximumFractionDigits:2})+'h';
+ document.getElementById('heTotalValor').textContent=money(valor);
+ document.getElementById('heQtd').textContent=lista.length;
+ document.getElementById('heTabela').innerHTML=lista.map(r=>'<tr><td>'+String(r.data||'').split('-').reverse().join('/')+'</td><td>'+esc(r.nome)+'</td><td>'+Number(r.horas).toLocaleString('pt-BR',{maximumFractionDigits:2})+'h</td><td>'+r.percentual+'%</td><td>'+money(r.valor)+'</td><td><button class="danger" onclick="heExcluir(\''+r.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="6">Nenhuma hora extra registrada.</td></tr>';
+}
+function heSalvar(){
+ const c=heCalcular(),data=document.getElementById('heData').value;
+ if(!c.nome)return alert('Selecione um funcionário cadastrado em Contas a Pagar.');
+ if(!data)return alert('Informe a data da hora extra.');
+ if(c.minutos<=0)return alert('Confira os horários de início e término.');
+ const r={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),data,nome:c.nome,horas:c.horas,percentual:c.percentual,valor:c.valor,inicio:document.getElementById('heInicio').value,fim:document.getElementById('heFim').value,intervalo:Number(document.getElementById('heIntervalo').value)||0};
+ heRegistros.push(r);localStorage.setItem('grangelli_horas_extras_v1',JSON.stringify(heRegistros));heRender();alert('Hora extra registrada com sucesso.');
+}
+function heExcluir(id){
+ if(!confirm('Excluir este lançamento de hora extra?'))return;
+ heRegistros=heRegistros.filter(r=>r.id!==id);localStorage.setItem('grangelli_horas_extras_v1',JSON.stringify(heRegistros));heRender();
+}
+['heFuncionario','heInicio','heFim','heIntervalo','hePercentual'].forEach(id=>document.getElementById(id)?.addEventListener('input',heCalcular));
+document.getElementById('heFiltroFuncionario')?.addEventListener('change',heRender);
+document.getElementById('heData').value=heHoje();
+heCarregarFuncionarios();heCalcular();heRender();
+document.querySelectorAll('nav button[data-view]').forEach(b=>{const anterior=b.onclick;b.onclick=()=>{if(anterior)anterior.call(b);if(b.dataset.view==='horas'){heCarregarFuncionarios();heCalcular();heRender();}}});
+
+</script>
+</body></html>
