@@ -184,8 +184,11 @@ function boxMedidas(){
 }
 function boxDesenho(tipo,largura,cor){
  const fill=cor==='Verde'?'#80b89a':cor==='Fumê'?'#77818b':cor==='Bronze'?'#a77b50':'#b9d9e8';
- const furos=tipo==='porta'?'<circle cx="28" cy="22" r="5" fill="white" stroke="#2878b8" stroke-width="2"/><circle cx="172" cy="22" r="5" fill="white" stroke="#2878b8" stroke-width="2"/><circle cx="172" cy="145" r="5" fill="white" stroke="#2878b8" stroke-width="2"/>':'';
- return '<div class="box-piece"><svg viewBox="0 0 200 330" role="img" aria-label="Desenho vertical da '+(tipo==='fixa'?'peça fixa':'porta móvel')+'"><rect x="18" y="8" width="164" height="292" fill="'+fill+'" fill-opacity=".28" stroke="#2878b8" stroke-width="2.5"/>'+furos+'</svg><strong>'+(tipo==='fixa'?'Peça 1 · Fixa':'Peça 2 · Porta móvel')+'</strong><small>'+largura+' mm</small></div>';
+ const x=18,y=8,w=164,h=292,altura=1900;
+ const furoEsq=x+(w*50/largura),furoDir=x+w-(w*50/largura);
+ const yRoldana=y+(h*25/altura),yPuxador=y+h-(h*1000/altura);
+ const furos=tipo==='porta'?'<circle cx="'+furoEsq.toFixed(2)+'" cy="'+yRoldana.toFixed(2)+'" r="5" fill="white" stroke="#2878b8" stroke-width="2"/><circle cx="'+furoDir.toFixed(2)+'" cy="'+yRoldana.toFixed(2)+'" r="5" fill="white" stroke="#2878b8" stroke-width="2"/><circle cx="100" cy="'+yPuxador.toFixed(2)+'" r="5" fill="white" stroke="#2878b8" stroke-width="2"/>':'';
+ return '<div class="box-piece"><svg viewBox="0 0 200 330" role="img" aria-label="Desenho vertical da '+(tipo==='fixa'?'peça fixa':'porta móvel')+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" fill-opacity=".28" stroke="#2878b8" stroke-width="2.5"/>'+furos+'</svg><strong>'+(tipo==='fixa'?'Peça 1 · Fixa':'Peça 2 · Porta móvel')+'</strong><small>'+largura+' mm</small></div>';
 }
 function boxAtualizar(){
  const b=boxMedidas(),res=document.getElementById('boxResumo'),prev=document.getElementById('boxPreview'),av=document.getElementById('boxAviso');
