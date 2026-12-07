@@ -109,7 +109,7 @@ table td { border-color:#dcecf7 !important; }
  </div>
  <div class="card" style="margin-bottom:16px">
   <h2>Funcionários</h2><p class="muted">Cadastro rápido. O valor da hora extra fica para definir depois.</p>
-  <div class="formgrid"><label>Nome do funcionário<input class="field" id="heNovoFuncionario" placeholder="Nome do funcionário" autocomplete="off"></label><label>Salário mensal (R$)<input class="field" id="heNovoSalario" type="number" min="0" step="0.01" placeholder="Salário bruto mensal"></label></div><button class="primary" style="margin-top:10px" onclick="heAdicionarFuncionario()">＋ Adicionar funcionário</button><div id="heListaFuncionarios" class="muted" style="font-size:13px;margin-top:14px"></div>
+  <div class="formgrid"><label>Nome do funcionário<input class="field" id="heNovoFuncionario" placeholder="Nome do funcionário" autocomplete="off"></label><label>Salário mensal (R$)<input class="field" id="heNovoSalario" type="text" inputmode="decimal" placeholder="Ex.: 3.000,00" onblur="this.value=heFormatarDinheiro(this.value)"></label></div><button class="primary" style="margin-top:10px" onclick="heAdicionarFuncionario()">＋ Adicionar funcionário</button><div id="heListaFuncionarios" class="muted" style="font-size:13px;margin-top:14px"></div>
  </div>
  <div class="card hours-form">
   <h2>Controle de Horas</h2>
@@ -308,18 +308,18 @@ try { heRegistros = JSON.parse(localStorage.getItem('grangelli_horas_extras_v1')
 let heFuncionarios = [];
 try { heFuncionarios=JSON.parse(localStorage.getItem('grangelli_funcionarios_v1')||'["Davi","Kaique","Tiago"]').map(x=>typeof x==='string'?{nome:x,salario:0}:x); } catch(e) { heFuncionarios=[{nome:'Davi',salario:0},{nome:'Kaique',salario:0},{nome:'Tiago',salario:0}]; }
 function heSalvarFuncionarios(){localStorage.setItem('grangelli_funcionarios_v1',JSON.stringify(heFuncionarios));}
-function heAdicionarFuncionario(){
- const input=document.getElementById('heNovoFuncionario'),nome=(input.value||'').trim(),salario=Math.max(0,Number(document.getElementById('heNovoSalario').value)||0);
+function heLerDinheiro(valor){if(typeof valor==='number')return Math.max(0,valor);let s=String(valor??'').trim().replace(/R\\$\\s?/g,'').replace(/\\s/g,'');if(!s)return 0;if(s.includes(',')){s=s.replace(/\\./g,'').replace(',','.');}else if(/^\\d{1,3}(\\.\\d{3})+$/.test(s)){s=s.replace(/\\./g,'');}const n=Number(s);return Number.isFinite(n)?Math.max(0,n):0;}\nfunction heFormatarDinheiro(valor){return heLerDinheiro(valor).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}\nfunction heAdicionarFuncionario(){
+ const input=document.getElementById('heNovoFuncionario'),nome=(input.value||'').trim(),salario=heLerDinheiro(document.getElementById('heNovoSalario').value);
  if(!nome)return alert('Digite o nome do funcionário.');
  if(heFuncionarios.some(f=>f.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR')))return alert('Esse funcionário já está cadastrado.');
  heFuncionarios.push({nome,salario});heFuncionarios.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));heSalvarFuncionarios();input.value='';document.getElementById('heNovoSalario').value='';heCarregarFuncionarios();heCalcular();heRender();
 }
-function heAtualizarSalario(index,valor){if(!heFuncionarios[index])return;heFuncionarios[index].salario=Math.max(0,Number(valor)||0);heSalvarFuncionarios();heCalcular();heRender();}
+function heAtualizarSalario(index,valor){if(!heFuncionarios[index])return;heFuncionarios[index].salario=heLerDinheiro(valor);heSalvarFuncionarios();heCalcular();heRender();}
 function heRemoverFuncionario(index){const f=heFuncionarios[index];if(!f)return;if(!confirm('Excluir '+f.nome+'? Os registros de hora extra desse funcionário também serão apagados.'))return;heRegistros=heRegistros.filter(r=>r.nome!==f.nome);heFuncionarios.splice(index,1);heSalvarFuncionarios();localStorage.setItem('grangelli_horas_extras_v1',JSON.stringify(heRegistros));heCarregarFuncionarios();heCalcular();heRender();}
 const heHoje = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 function heCarregarFuncionarios(){
  heFuncionarios=heFuncionarios.map(f=>({nome:String(f.nome||f).trim(),salario:Number(f.salario)||0})).filter(f=>f.nome).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
- const lista=document.getElementById('heListaFuncionarios');if(lista)lista.innerHTML=heFuncionarios.map((f,i)=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)"><strong>'+esc(f.nome)+'</strong><label>Salário mensal <input class="field" style="width:130px;padding:7px" type="number" min="0" step=".01" value="'+Number(f.salario||0)+'" onchange="heAtualizarSalario('+i+',this.value)"></label><button class="danger" onclick="heRemoverFuncionario('+i+')">Excluir</button></div>').join('')||'Nenhum funcionário cadastrado';
+ const lista=document.getElementById('heListaFuncionarios');if(lista)lista.innerHTML=heFuncionarios.map((f,i)=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)"><strong>'+esc(f.nome)+'</strong><label>Salário mensal <input class="field" style="width:130px;padding:7px" type="text" inputmode="decimal" value="'+heFormatarDinheiro(f.salario||0)+'" onchange="heAtualizarSalario('+i+',this.value)" onblur="this.value=heFormatarDinheiro(this.value)"></label><button class="danger" onclick="heRemoverFuncionario('+i+')">Excluir</button></div>').join('')||'Nenhum funcionário cadastrado';
  const opts=heFuncionarios.map(f=>'<option value="'+esc(f.nome)+'">'+esc(f.nome)+'</option>').join('');
  const select=document.getElementById('heFuncionario');
  const filtro=document.getElementById('heFiltroFuncionario');
