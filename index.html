@@ -96,7 +96,7 @@ table td { border-color:#dcecf7 !important; }
 </div>
 <div id="boxResumo" class="card" style="margin-top:14px;background:rgba(225,242,255,.55)"></div>
 <div id="boxPreview" style="margin-top:14px"></div>
-<div class="toolbar" style="margin-top:14px"><button class="primary" onclick="boxGerarPDF()">Gerar PDF para a fábrica</button></div>
+<div class="toolbar" style="margin-top:14px"><button class="primary" onclick="boxAtualizar()">Calcular projeto</button><button onclick="boxGerarPDF()">Gerar PDF para a fábrica</button></div>
 <p class="muted" id="boxAviso" style="font-size:12px"></p>
 </div></section>
 <section id="orcamentos" class="view"><div class="card" style="margin-top:16px"><h2>Orçamento de vidraçaria</h2><p class="muted">Monte o orçamento por m², metro linear ou unidade. O PDF do cliente mostra somente o valor, sem medidas.</p><div class="formgrid"><label>Cliente<input class="field" id="qCliente" placeholder="Nome do cliente"></label><label>Contato<input class="field" id="qContato" placeholder="Telefone / WhatsApp"></label><label>Serviço<select class="field" id="qServico"><option>Box de banheiro</option><option>Espelho</option><option>Janela / porta</option><option>Vidro temperado</option><option>Sacada</option><option>Manutenção / instalação</option><option>Outro</option></select></label><label>Espessura do vidro (mm)<select class="field" id="qEspessura"><option value="3">3 mm</option><option value="4">4 mm</option><option value="6">6 mm</option><option value="8" selected>8 mm</option><option value="10">10 mm</option><option value="12">12 mm</option><option value="22">22 mm</option></select></label><label>Tipo de cálculo<select class="field" id="qTipo" onchange="quoteMode()"><option value="m2">Metro quadrado (m²)</option><option value="linear">Metro linear (m)</option><option value="un">Unidade / serviço</option></select></label><label id="qLarguraLabel">Largura (m)<input class="field" id="qLargura" type="number" min="0" step=".001" value="1"></label><label id="qAlturaLabel">Altura (m)<input class="field" id="qAltura" type="number" min="0" step=".001" value="2"></label><label>Quantidade<input class="field" id="qQtd" type="number" min="1" step="1" value="1"></label><label>Preço por m² / m / unidade (R$)<input class="field" id="qPreco" type="text" inputmode="decimal" placeholder="0,00" value="0,00"></label><label>Instalação / adicionais (R$)<input class="field" id="qExtra" type="text" inputmode="decimal" placeholder="0,00" value="0,00"></label><label>Desconto (R$)<input class="field" id="qDesc" type="text" inputmode="decimal" placeholder="0,00" value="0,00"></label><label>Validade<input class="field" id="qValidade" value="7 dias"></label><label style="grid-column:1/-1">Observações<input class="field" id="qObs" placeholder="Prazo, acabamento, condições..."></label></div><div class="total">TOTAL <span id="qTotal">R$ 0,00</span></div><div class="toolbar"><button class="primary" onclick="buildQuote()">Atualizar cálculo</button><button onclick="printClientQuote()">Gerar PDF para cliente</button><button onclick="showProject()">Projeto interno / medidas</button></div><div id="qStatus" class="muted"></div></div><div class="card" id="projectPanel" style="display:none;margin-top:16px"><h2>Projeto interno</h2><p class="muted">Este resumo técnico é interno. As medidas não são incluídas no PDF comercial.</p><div id="projectDrawing"></div><div id="projectDetails"></div><button onclick="printInternalProject()">Imprimir projeto técnico</button></div></section>
@@ -248,23 +248,26 @@ function boxDesenho(tipo,largura,cor){
 }
 function boxAtualizar(){
  const b=boxMedidas(),res=document.getElementById('boxResumo'),prev=document.getElementById('boxPreview'),av=document.getElementById('boxAviso');
- if(b.vao<1000||b.vao>2000){res.innerHTML='<b>Vão fora do padrão</b><p>Informe uma largura entre 1.000 e 2.000 mm.</p>';prev.innerHTML='';av.textContent='';return}
- if(b.pecas<2||b.pecas%2!==0){res.innerHTML='<b>Quantidade inválida</b><p>Informe um número par de peças: cada box utiliza duas folhas.</p>';prev.innerHTML='';av.textContent='A quantidade deve ser 2, 4, 6, 8…';return}
- res.innerHTML='<b>Resumo do projeto</b><p>Vão: '+b.vao.toLocaleString('pt-BR')+' mm · Vidro '+esc(b.cor)+' · 8 mm</p><p>Peça fixa: <b>'+b.fixa+' mm</b> · Porta móvel: <b>'+b.movel+' mm</b></p><p>Quantidade: <b>'+b.pecas+' peças</b> · '+b.boxes+' box(es)</p>';
- let html='<div class="box-pieces">'+boxDesenho('fixa',b.fixa,b.cor)+boxDesenho('porta',b.movel,b.cor)+'</div>';
- prev.innerHTML=html;
- av.textContent='Desenho ilustrativo. As posições e os diâmetros de furação devem seguir o gabarito já homologado pela fábrica.';
+ if(!Number.isFinite(b.vao)||b.vao<1000||b.vao>2000){res.innerHTML='<b>Confira a medida</b><p>Digite o vão entre 1.000 e 2.000 mm.</p>';prev.innerHTML='';av.textContent='';return false}
+ if(!Number.isFinite(b.pecas)||b.pecas<2||b.pecas%2!==0){res.innerHTML='<b>Quantidade inválida</b><p>Informe quantidade par de peças: 2, 4, 6, 8…</p>';prev.innerHTML='';av.textContent='Cada box usa duas folhas.';return false}
+ res.innerHTML='<b>Projeto calculado</b><p>Vão total: <b>'+b.vao.toLocaleString('pt-BR')+' mm</b> · Vidro '+esc(b.cor)+' · Espessura 8 mm</p><p>Peça fixa: <b>'+b.fixa.toLocaleString('pt-BR')+' mm</b> · Porta móvel: <b>'+b.movel.toLocaleString('pt-BR')+' mm</b></p><p>Quantidade: <b>'+b.pecas+' peças</b> · '+b.boxes+' box(es)</p><p class="muted">Cálculo: fixa = vão ÷ 2; porta = fixa + 50 mm.</p>';
+ prev.innerHTML='<div class="box-pieces">'+boxDesenho('fixa',b.fixa,b.cor)+boxDesenho('porta',b.movel,b.cor)+'</div>';
+ av.textContent='Desenho ilustrativo. Confirme folgas e furações conforme o padrão técnico da fábrica.';
+ return true;
 }
 function boxGerarPDF(){
  const b=boxMedidas();
- if(!b.cliente){document.getElementById('boxCliente').focus();return alert('Informe o nome do cliente para identificar o projeto na fábrica.')}\n if(b.vao<1000||b.vao>2000||b.pecas<2||b.pecas%2!==0){boxAtualizar();return alert('Confira a largura do vão e informe uma quantidade par de peças.')}
- const w=window.open('','_blank');if(!w)return alert('Permita a abertura da janela para gerar o PDF.');
- let pages='';
- for(let i=0;i<b.boxes;i++){
-  pages+='<section class="set"><div class="pieces">'+boxDesenho('fixa',b.fixa,b.cor)+boxDesenho('porta',b.movel,b.cor)+'</div></section>';
+ if(!b.cliente){document.getElementById('boxCliente').focus();alert('Informe o nome do cliente para identificar o projeto.');return}
+ if(!boxAtualizar()){alert('Corrija as medidas e a quantidade antes de gerar o PDF.');return}
+ const w=window.open('','_blank');
+ if(!w){alert('Pop-up bloqueado. Permita janelas para este site e clique novamente em Gerar PDF.');return}
+ let sheets='';
+ for(let n=1;n<=b.boxes;n++){
+  sheets+='<div class="sheet"><h2>Conjunto '+n+' de '+b.boxes+'</h2><div class="pieces">'+boxDesenho('fixa',b.fixa,b.cor)+boxDesenho('porta',b.movel,b.cor)+'</div></div>';
  }
- w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto Box · Grangelli Vidros</title><style>@page{size:A4 portrait;margin:18mm}body{font:15px Arial;color:#17364f;margin:0}h1{font-size:20px;color:#2878b8;margin:0 0 8px}.meta{margin-bottom:28px;color:#426982}.set{page-break-after:always;break-after:page}.set:last-child{page-break-after:auto;break-after:auto}.pieces{display:flex;justify-content:center;align-items:flex-start;gap:55px}.box-piece{width:34%;text-align:center}.box-piece svg{width:100%;height:auto;max-height:610px}.box-piece strong{display:block;margin-top:10px;font-size:15px}.box-piece small{display:block;margin-top:5px;font-size:14px}</style><h1>GRANGELLI VIDROS</h1><div class="meta">Cliente: <b>'+esc(b.cliente)+'</b><br>Box frontal · Vidro '+esc(b.cor)+' · 8 mm · '+b.vao+' mm de vão · '+b.pecas+' peças</div>'+pages+'<script>window.onload=()=>window.print()<\\/script></html>');
- w.document.close();
+ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Projeto técnico Grangelli</title><style>@page{size:A4 portrait;margin:16mm}body{font:15px Arial;color:#17364f;margin:0}h1{color:#2878b8;font-size:22px}h2{font-size:16px}.meta{margin:18px 0 28px;line-height:1.8}.sheet{page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}.pieces{display:flex;justify-content:center;gap:45px;align-items:flex-start}.box-piece{width:38%;text-align:center}.box-piece svg{width:100%;height:auto;max-height:560px}.box-piece strong,.box-piece small{display:block;margin-top:8px}</style></head><body><h1>GRANGELLI VIDROS · PROJETO PARA FÁBRICA</h1><div class="meta">Cliente: <b>'+esc(b.cliente)+'</b><br>Box frontal de correr · Cor: '+esc(b.cor)+' · Espessura: 8 mm<br>Vão: '+b.vao.toLocaleString('pt-BR')+' mm<br>Peça fixa: '+b.fixa.toLocaleString('pt-BR')+' mm · Porta móvel: '+b.movel.toLocaleString('pt-BR')+' mm<br>Total: '+b.pecas+' peças ('+b.boxes+' conjuntos)</div>'+sheets+'</body></html>';
+ w.document.open();w.document.write(html);w.document.close();
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){alert('Projeto aberto. Use Imprimir > Salvar como PDF.')}},700);
 }
 function showProject(){boxAtualizar()}
 function printInternalProject(){boxGerarPDF()}
