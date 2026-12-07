@@ -373,7 +373,7 @@ function heRender(){
  document.getElementById('heTotalHoras').textContent=horas.toLocaleString('pt-BR',{maximumFractionDigits:2})+'h';
  document.getElementById('heTotalValor').textContent=money(valor);
  document.getElementById('heQtd').textContent=lista.length;
- document.getElementById('heTabela').innerHTML=lista.map(r=>'<tr><td>'+String(r.data||'').split('-').reverse().join('/')+'</td><td>'+esc(r.nome)+'</td><td>'+Number(r.horas).toLocaleString('pt-BR',{maximumFractionDigits:2})+'h</td><td>'+r.percentual+'%</td><td>'+money(r.valor)+'</td><td><button class="danger" onclick="heExcluir(\\''+r.id+'\\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="6">Nenhuma hora extra registrada.</td></tr>';
+ document.getElementById('heTabela').innerHTML=lista.map(r=>'<tr><td>'+String(r.data||'').split('-').reverse().join('/')+'</td><td>'+esc(r.nome)+'</td><td>'+Number(r.horas).toLocaleString('pt-BR',{maximumFractionDigits:2})+'h</td><td>'+r.percentual+'%</td><td>'+money(r.valor)+'</td><td><button class="danger" onclick="heExcluir(\''+r.id+'\')">Excluir</button></td></tr>').join('')||'<tr><td colspan="6">Nenhuma hora extra registrada.</td></tr>';
  const grupos={};
  lista.forEach(r=>{const nome=String(r.nome||'Sem nome');if(!grupos[nome])grupos[nome]={horas:0,valor:0,qtd:0};grupos[nome].horas+=Number(r.horas||0);grupos[nome].valor+=Number(r.valor||0);grupos[nome].qtd++;});
  const resumo=document.getElementById('heResumoFuncionarios');
