@@ -107,6 +107,11 @@ table td { border-color:#dcecf7 !important; }
   <div class="metric"><small>Valor calculado</small><strong id="heTotalValor">R$ 0,00</strong></div>
   <div class="metric"><small>Lançamentos</small><strong id="heQtd">0</strong></div>
  </div>
+ <div class="card" style="margin-bottom:16px">
+  <h2>Funcionários</h2><p class="muted">Cadastro rápido. O valor da hora extra fica para definir depois.</p>
+  <div class="toolbar"><input class="field" id="heNovoFuncionario" placeholder="Nome do funcionário" autocomplete="off"><button class="primary" onclick="heAdicionarFuncionario()">＋ Adicionar funcionário</button></div>
+  <div id="heListaFuncionarios" class="muted" style="font-size:13px"></div>
+ </div>
  <div class="card hours-form">
   <h2>Controle de Horas</h2>
   <p class="muted">Registre as horas extras por funcionário. O valor-hora é calculado usando o salário cadastrado em Contas a Pagar, categoria Salários, dividido por 220 horas mensais.</p>
@@ -298,19 +303,22 @@ document.querySelectorAll('nav button[data-view]').forEach(b=>{const old=b.oncli
 boxAtualizar();
 </script><script>
 
-/* Controle de Horas: funcionários e salários vêm da área Contas a Pagar */
+/* Controle de Horas: cadastro rápido independente de salário */
 let heRegistros = [];
 try { heRegistros = JSON.parse(localStorage.getItem('grangelli_horas_extras_v1') || '[]'); } catch(e) { heRegistros = []; }
 let heFuncionarios = [];
+try { heFuncionarios=JSON.parse(localStorage.getItem('grangelli_funcionarios_v1')||'["Davi","Kaique","Tiago"]').map(x=>typeof x==='string'?{nome:x,salario:0}:x); } catch(e) { heFuncionarios=[{nome:'Davi',salario:0},{nome:'Kaique',salario:0},{nome:'Tiago',salario:0}]; }
+function heSalvarFuncionarios(){localStorage.setItem('grangelli_funcionarios_v1',JSON.stringify(heFuncionarios.map(f=>f.nome)));}
+function heAdicionarFuncionario(){
+ const input=document.getElementById('heNovoFuncionario'),nome=(input.value||'').trim();
+ if(!nome)return alert('Digite o nome do funcionário.');
+ if(heFuncionarios.some(f=>f.nome.toLocaleLowerCase('pt-BR')===nome.toLocaleLowerCase('pt-BR')))return alert('Esse funcionário já está cadastrado.');
+ heFuncionarios.push({nome,salario:0});heFuncionarios.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));heSalvarFuncionarios();input.value='';heCarregarFuncionarios();heCalcular();heRender();
+}
 const heHoje = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
 function heCarregarFuncionarios(){
- const mapa=new Map();
- (apContas||[]).filter(c=>String(c.category||'').toLowerCase().includes('salário')).forEach(c=>{
-  const nome=String(c.supplier||c.description||'').trim();
-  const salario=Number(c.amount)||0;
-  if(nome && salario>0 && !mapa.has(nome)) mapa.set(nome,{nome,salario});
- });
- heFuncionarios=Array.from(mapa.values()).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ heFuncionarios=heFuncionarios.map(f=>({nome:String(f.nome||f).trim(),salario:Number(f.salario)||0})).filter(f=>f.nome).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ const lista=document.getElementById('heListaFuncionarios');if(lista)lista.textContent=heFuncionarios.map(f=>f.nome).join(' · ')||'Nenhum funcionário cadastrado';
  const opts=heFuncionarios.map(f=>'<option value="'+esc(f.nome)+'">'+esc(f.nome)+'</option>').join('');
  const select=document.getElementById('heFuncionario');
  const filtro=document.getElementById('heFiltroFuncionario');
@@ -333,7 +341,7 @@ function heCalcular(){
  const horas=minutos/60, valorHora=f?f.salario/220:0, valor=horas*valorHora*(1+percentual/100);
  document.getElementById('heHorasCalc').textContent=horas.toLocaleString('pt-BR',{maximumFractionDigits:2})+'h';
  document.getElementById('heValorCalc').textContent=money(valor);
- document.getElementById('heDetalhe').textContent=f?'Salário base: '+money(f.salario)+' · Hora normal: '+money(valorHora)+' · Adicional: '+percentual+'%':'Selecione um funcionário com salário cadastrado em Contas a Pagar.';
+ document.getElementById('heDetalhe').textContent=f&&f.salario>0?'Salário base: '+money(f.salario)+' · Hora normal: '+money(valorHora)+' · Adicional: '+percentual+'%':'Funcionário selecionado. Valor da hora extra ainda não definido; por enquanto, registre apenas as horas.';
  return {nome,horas,valor,percentual,valorHora,minutos};
 }
 function heRender(){
@@ -347,7 +355,7 @@ function heRender(){
 }
 function heSalvar(){
  const c=heCalcular(),data=document.getElementById('heData').value;
- if(!c.nome)return alert('Selecione um funcionário cadastrado em Contas a Pagar.');
+ if(!c.nome)return alert('Selecione um funcionário cadastrado.');
  if(!data)return alert('Informe a data da hora extra.');
  if(c.minutos<=0)return alert('Confira os horários de início e término.');
  const r={id:String(Date.now())+'-'+Math.random().toString(36).slice(2,7),data,nome:c.nome,horas:c.horas,percentual:c.percentual,valor:c.valor,inicio:document.getElementById('heInicio').value,fim:document.getElementById('heFim').value,intervalo:Number(document.getElementById('heIntervalo').value)||0};
@@ -360,7 +368,7 @@ function heExcluir(id){
 ['heFuncionario','heInicio','heFim','heIntervalo','hePercentual'].forEach(id=>document.getElementById(id)?.addEventListener('input',heCalcular));
 document.getElementById('heFiltroFuncionario')?.addEventListener('change',heRender);
 document.getElementById('heData').value=heHoje();
-heCarregarFuncionarios();heCalcular();heRender();
+heSalvarFuncionarios();heCarregarFuncionarios();heCalcular();heRender();
 document.querySelectorAll('nav button[data-view]').forEach(b=>{const anterior=b.onclick;b.onclick=()=>{if(anterior)anterior.call(b);if(b.dataset.view==='horas'){heCarregarFuncionarios();heCalcular();heRender();}}});
 
 </script>
