@@ -41,7 +41,7 @@
     const manual=m==='manual';
     // No preço manual, mantenha largura e altura visíveis e editáveis.
     // No metro linear, o comprimento é informado no campo de altura.
-    $('orcLarguraWrap').style.display=m==='linear'?'none':'';
+    $('orcLarguraWrap').style.display='block';
     $('orcAlturaText').textContent=m==='linear'?'Comprimento':'Altura';
     altura.placeholder=m==='linear'?'Informe somente o comprimento':'Altura';
     largura.disabled=false;
