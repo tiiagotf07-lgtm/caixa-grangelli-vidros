@@ -39,18 +39,15 @@
     const largura=$('orcLargura');
     const altura=$('orcAltura');
     const manual=m==='manual';
-    $('orcLarguraWrap').style.display=(m==='linear'||manual)?'none':'';
-    // Atualiza somente o texto do rótulo; não substitui o input filho.
+    // No preço manual, mantenha largura e altura visíveis e editáveis.
+    // No metro linear, o comprimento é informado no campo de altura.
+    $('orcLarguraWrap').style.display=m==='linear'?'none':'';
     $('orcAlturaText').textContent=m==='linear'?'Comprimento':'Altura';
     altura.placeholder=m==='linear'?'Informe somente o comprimento':'Altura';
-    // Metro quadrado e perímetro precisam de largura e altura.
-    // Metro linear usa o campo Altura como Comprimento.
-    // Apenas preço manual bloqueia os campos de medida.
-    largura.disabled=manual;
-    altura.disabled=manual;
-    largura.readOnly=manual;
-    altura.readOnly=manual;
-    if(!manual){ largura.disabled=false; altura.disabled=false; largura.readOnly=false; altura.readOnly=false; }
+    largura.disabled=false;
+    altura.disabled=false;
+    largura.readOnly=false;
+    altura.readOnly=false;
     $('orcPreco').disabled=manual;
     $('orcManual').disabled=!manual;
     largura.setAttribute('aria-disabled',String(manual));
@@ -64,7 +61,7 @@
       const c=calcular();
       if(c.preco<0||!Number.isFinite(c.preco)){alert('Confira os valores informados.');return;}
       const metodoAtual=$('orcMetodo').value;
-      const medidas=metodoAtual==='manual'?'Não informadas':metodoAtual==='linear'
+      const medidas=metodoAtual==='linear'
         ? $('orcAltura').value+' '+$('orcUnidade').value
         : $('orcLargura').value+' × '+$('orcAltura').value+' '+$('orcUnidade').value;
       itens.push({descricao,medidas,qtd:c.qtd,base:c.base,preco:c.preco,unidadeBase:c.descricaoBase});
