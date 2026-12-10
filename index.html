@@ -100,7 +100,7 @@ table td { border-color:#dcecf7 !important; }
 <div id="boxResumo" class="card" style="margin-top:14px;background:rgba(225,242,255,.55)"></div>
 <div id="boxPreview" style="margin-top:14px"></div>
 <div class="toolbar" style="margin-top:14px"><button class="primary" onclick="boxAtualizar()">Calcular projeto</button><button onclick="boxGerarPDF()">Visualizar projeto</button><button class="primary" onclick="boxGerarPDF()">Baixar PDF</button></div>
-<p class="muted" style="font-size:12px">Para baixar: clique em “Baixar PDF”. Na janela de impressão, selecione “Salvar como PDF” e escolha onde guardar o arquivo.</p>
+<p class="muted" style="font-size:12px">Para baixar: clique em “Baixar PDF”. Na janela de impressão, selecione “Salvar como PDF” e escolha onde guardar o arquivo.</p><div class="toolbar"><button class="primary" onclick="salvarProjetoTecnico()">Salvar projeto na nuvem</button><button onclick="novoProjetoTecnico()">Novo projeto</button></div><div class="card" style="margin-top:14px"><h3>Projetos salvos</h3><div id="savedTechnicalProjects" class="muted">Carregando projetos…</div></div>
 <p class="muted" id="boxAviso" style="font-size:12px"></p>
 </div><div class="card al-catalog" id="alCatalogCard">
 <h2>Catálogo técnico · AL Indústria</h2><p class="muted">Pesquise os kits do catálogo e adicione componentes à lista de materiais deste projeto.</p>
@@ -159,7 +159,7 @@ const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'B
 const today=()=>new Date().toLocaleDateString('pt-BR');
 const dateTime=v=>new Date(v).toLocaleString('pt-BR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let products=[],sales=[],moves=[],cash=null,cart=[],category='Todos',editing=null,scannerStream=null,scannerActive=false,scannerFrame=null,enteringUserId=null;
+let technicalProjects=[],currentTechnicalProjectId=null;\nlet products=[],sales=[],moves=[],cash=null,cart=[],category='Todos',editing=null,scannerStream=null,scannerActive=false,scannerFrame=null,enteringUserId=null;
 function authMessage(t){const el=document.getElementById('authMessage');if(el)el.textContent=t}
 async function authenticate(mode){
  const email=OWNER_EMAIL,password=document.getElementById('authPassword').value;
@@ -186,7 +186,7 @@ async function loadCloud(){
   db.from('cash_sessions').select('*').eq('status','open').order('opened_at',{ascending:false}).limit(1).maybeSingle()
  ]);
  for(const r of [pr,sa,cs])if(r.error)throw r.error;
- const ap=await db.from('accounts_payable').select('*').order('due_date').order('created_at',{ascending:false});
+ const pj=await db.from('technical_projects').select('*').order('updated_at',{ascending:false});\n if(pj.error)throw pj.error;\n technicalProjects=pj.data||[];\n const ap=await db.from('accounts_payable').select('*').order('due_date').order('created_at',{ascending:false});
  apDisponivel=!ap.error;apContas=apDisponivel?(ap.data||[]):[];
  products=(pr.data||[]).map(p=>({id:p.id,name:p.name,code:p.barcode||'',cat:p.category||'Outros',stock:Number(p.stock),cost:Number(p.cost_price),price:Number(p.sale_price),min:Number(p.min_stock)}));
  sales=(sa.data||[]).map(s=>({id:s.id,date:dateTime(s.sold_at),day:new Date(s.sold_at).toLocaleDateString('pt-BR'),items:(s.sale_items||[]).reduce((n,i)=>n+Number(i.quantity),0),total:Number(s.total),pay:({cash:'Dinheiro',pix:'Pix',debit:'Débito',credit:'Crédito',other:'Outro'})[s.payment_method]||s.payment_method,products:s.sale_items||[]}));
@@ -262,7 +262,16 @@ document.getElementById('alBusca')?.addEventListener('input',alRender);document.
 </script></body></html>';
  w.document.open();w.document.write(doc);w.document.close();
 }
-function showProject(){
+
+function projetoMateriaisSnapshot(){return alSelecionados.map(x=>{const p=alProdutos.find(y=>y.id===x.id);return {id:x.id,nome:p?.nome||x.id,categoria:p?.cat||'',aplicacao:p?.ap||'',espessura:p?.esp||'',acabamentos:p?.acab||'',detalhes:p?.det||'',quantidade:Number(x.qtd)||1}})}
+function projetoPayload(){const b=boxMedidas();return {title:(b.cliente||'Projeto sem cliente')+' · Box frontal',client_name:b.cliente||null,project_type:'box_frontal',measurements:{vao_mm:b.vao,quantidade_pecas:b.pecas,peca_fixa_mm:b.vao/2,porta_movel_mm:b.vao/2+50,conjuntos:b.pecas/2},glass_spec:{cor:b.cor,espessura_mm:8,modelo:'Box frontal de correr'},materials:projetoMateriaisSnapshot(),drawing:{tipo:'box_frontal_duas_folhas',altura_referencia_mm:1900},notes:null}}
+async function salvarProjetoTecnico(){if(!boxAtualizar())return alert('Corrija as medidas antes de salvar.');const b=boxMedidas();if(!b.cliente)return alert('Informe o nome do cliente.');const row=projetoPayload();let result;if(currentTechnicalProjectId){result=await db.from('technical_projects').update({...row,updated_at:new Date().toISOString()}).eq('id',currentTechnicalProjectId).select().single()}else{result=await db.from('technical_projects').insert(row).select().single()}if(result.error)return alert('Não foi possível salvar na nuvem: '+result.error.message);currentTechnicalProjectId=result.data.id;await carregarProjetosTecnicos();alert('Projeto salvo na nuvem com sucesso.');}
+async function carregarProjetosTecnicos(){const {data,error}=await db.from('technical_projects').select('*').order('updated_at',{ascending:false});if(error)return alert('Erro ao atualizar projetos: '+error.message);technicalProjects=data||[];renderTechnicalProjects()}
+function renderTechnicalProjects(){const el=document.getElementById('savedTechnicalProjects');if(!el)return;el.innerHTML=technicalProjects.map(p=>'<div class="cartrow"><div><b>'+esc(p.title||'Projeto')+'</b><small>'+esc(p.client_name||'Sem cliente')+' · '+new Date(p.updated_at||p.created_at).toLocaleString('pt-BR')+'</small></div><button onclick="abrirProjetoTecnico(\''+p.id+'\')">Abrir</button> <button class="danger" onclick="excluirProjetoTecnico(\''+p.id+'\')">Excluir</button></div>').join('')||'<p class="muted">Nenhum projeto salvo ainda.</p>'}
+function abrirProjetoTecnico(id){const p=technicalProjects.find(x=>x.id===id);if(!p)return;currentTechnicalProjectId=p.id;const m=p.measurements||{},g=p.glass_spec||{};document.getElementById('boxCliente').value=p.client_name||'';document.getElementById('boxVao').value=m.vao_mm||1200;document.getElementById('boxPecas').value=m.quantidade_pecas||2;document.getElementById('boxCor').value=g.cor||'Incolor';alSelecionados=(p.materials||[]).map(x=>({id:x.id,qtd:x.quantidade||1}));alSalvar();boxAtualizar();document.querySelector('nav button[data-view="projetos"]')?.click();window.scrollTo({top:0,behavior:'smooth'})}
+async function excluirProjetoTecnico(id){if(!confirm('Excluir este projeto salvo?'))return;const {error}=await db.from('technical_projects').delete().eq('id',id);if(error)return alert('Não foi possível excluir: '+error.message);if(currentTechnicalProjectId===id)currentTechnicalProjectId=null;await carregarProjetosTecnicos()}
+function novoProjetoTecnico(){currentTechnicalProjectId=null;document.getElementById('boxCliente').value='';document.getElementById('boxVao').value=1200;document.getElementById('boxPecas').value=2;document.getElementById('boxCor').value='Incolor';alSelecionados=[];alSalvar();boxAtualizar()}
+\nfunction showProject(){
  const q=buildQuote(),panel=document.getElementById('projectPanel');panel.style.display='block';
  document.getElementById('projectDetails').innerHTML='<h3>Detalhes internos</h3><p>Serviço: <b>'+esc(q.service)+'</b> · Espessura: <b>'+esc(q.thickness)+'</b></p><p>Largura: <b>'+q.width.toLocaleString('pt-BR')+' m</b> · Altura: <b>'+q.height.toLocaleString('pt-BR')+' m</b></p><p>Quantidade: <b>'+q.quantity+'</b> · Medida calculada: <b>'+q.measure.toLocaleString('pt-BR')+'</b> '+(q.type==='m2'?'m²':q.type==='linear'?'m':'un.')+'</p><p>Preço: <b>'+money(q.price)+'</b> · Subtotal: <b>'+money(q.measure*q.price)+'</b> · Adicionais: <b>'+money(q.extra)+'</b> · Desconto: <b>'+money(q.discount)+'</b> · Total: <b>'+money(q.total)+'</b></p>';
  panel.scrollIntoView({behavior:'smooth',block:'start'});
