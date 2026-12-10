@@ -102,7 +102,21 @@ table td { border-color:#dcecf7 !important; }
 <div class="toolbar" style="margin-top:14px"><button class="primary" onclick="boxAtualizar()">Calcular projeto</button><button onclick="boxGerarPDF()">Visualizar projeto</button><button class="primary" onclick="boxGerarPDF()">Baixar PDF</button></div>
 <p class="muted" style="font-size:12px">Para baixar: clique em “Baixar PDF”. Na janela de impressão, selecione “Salvar como PDF” e escolha onde guardar o arquivo.</p><div class="toolbar"><button class="primary" onclick="salvarProjetoTecnico()">Salvar projeto na nuvem</button><button onclick="novoProjetoTecnico()">Novo projeto</button></div><div class="card" style="margin-top:14px"><h3>Projetos salvos</h3><div id="savedTechnicalProjects" class="muted">Carregando projetos…</div></div>
 <p class="muted" id="boxAviso" style="font-size:12px"></p>
-</div><div class="card al-catalog" id="alCatalogCard">
+</div><div class="card" id="alDimensionCard">
+<h2>Calculadora técnica AL · Perfis e ponto de giro</h2>
+<p class="muted">Referências de desconto do catálogo AL (junho/2022). Este cálculo é separado do desenho padrão Grangelli do box e não substitui conferência do fabricante.</p>
+<div class="formgrid">
+<label>Sistema AL<select class="field" id="alSistema" onchange="alCalcularMedidas()"><option value="box8">Kit Box 8 mm</option><option value="boxreto">Kit Box Reto 8 mm</option><option value="eng8">Kit Engenharia 8 mm</option><option value="eng10">Kit Engenharia 10 mm</option></select></label>
+<label>Vão / largura de referência (mm)<input class="field" id="alVao" type="number" min="1" value="1200" oninput="alCalcularMedidas()"></label>
+</div><div id="alMedidasResultado" class="card" style="margin-top:12px;background:rgba(225,242,255,.55)"></div>
+<hr style="margin:18px 0;border:0;border-top:1px solid #d9e4ed">
+<h3>Ponto de giro · basculante</h3>
+<p class="muted">Fórmula do catálogo: ((48.000 ÷ largura) + altura) ÷ 2. Limite indicado para dobradiças 1230 ou 1123: 600 × 700 mm (0,42 m²).</p>
+<div class="formgrid">
+<label>Largura da folha (mm)<input class="field" id="alGiroLargura" type="number" min="1" value="700" oninput="alCalcularGiro()"></label>
+<label>Altura da folha (mm)<input class="field" id="alGiroAltura" type="number" min="1" value="600" oninput="alCalcularGiro()"></label>
+</div><div id="alGiroResultado" class="card" style="margin-top:12px;background:rgba(225,242,255,.55)"></div>
+<div class="toolbar"><button class="primary" onclick="alImprimirCalculo()">Imprimir ficha técnica AL</button></div></div><div class="card al-catalog" id="alCatalogCard">
 <h2>Catálogo técnico · AL Indústria</h2><p class="muted">Pesquise os kits do catálogo e adicione componentes à lista de materiais deste projeto.</p>
 <div class="al-controls"><input class="field" id="alBusca" placeholder="Buscar produto, aplicação ou espessura…"><select class="field" id="alCategoria"><option>Todos</option><option>Box</option><option>Engenharia</option><option>Kits</option><option>Sacada</option></select></div>
 <div id="alCatalogo" class="al-grid"></div>
@@ -239,13 +253,13 @@ function printClientQuote(){
 }
 
 function projetoMateriaisSnapshot(){return alSelecionados.map(x=>{const p=alProdutos.find(y=>y.id===x.id);return {id:x.id,nome:p?.nome||x.id,categoria:p?.cat||'',aplicacao:p?.ap||'',espessura:p?.esp||'',acabamentos:p?.acab||'',detalhes:p?.det||'',quantidade:Number(x.qtd)||1}})}
-function projetoPayload(){const b=boxMedidas();return {title:(b.cliente||'Projeto sem cliente')+' · Box frontal',client_name:b.cliente||null,project_type:'box_frontal',measurements:{vao_mm:b.vao,quantidade_pecas:b.pecas,peca_fixa_mm:b.vao/2,porta_movel_mm:b.vao/2+50,conjuntos:b.pecas/2},glass_spec:{cor:b.cor,espessura_mm:8,modelo:'Box frontal de correr'},materials:projetoMateriaisSnapshot(),drawing:{tipo:'box_frontal_duas_folhas',altura_referencia_mm:1900},notes:null}}
+function projetoPayload(){const b=boxMedidas();return {title:(b.cliente||'Projeto sem cliente')+' · Box frontal',client_name:b.cliente||null,project_type:'box_frontal',measurements:{vao_mm:b.vao,quantidade_pecas:b.pecas,peca_fixa_mm:b.vao/2,porta_movel_mm:b.vao/2+50,conjuntos:b.pecas/2},glass_spec:{cor:b.cor,espessura_mm:8,modelo:'Box frontal de correr'},materials:projetoMateriaisSnapshot(),drawing:{tipo:'box_frontal_duas_folhas',altura_referencia_mm:1900,al_calculo:window.alUltimoCalculo||null,al_ponto_giro:window.alUltimoGiro||null},notes:null}}
 async function salvarProjetoTecnico(){if(!boxAtualizar())return alert('Corrija as medidas antes de salvar.');const b=boxMedidas();if(!b.cliente)return alert('Informe o nome do cliente.');const row=projetoPayload();let result;if(currentTechnicalProjectId){result=await db.from('technical_projects').update({...row,updated_at:new Date().toISOString()}).eq('id',currentTechnicalProjectId).select().single()}else{result=await db.from('technical_projects').insert(row).select().single()}if(result.error)return alert('Não foi possível salvar na nuvem: '+result.error.message);currentTechnicalProjectId=result.data.id;await carregarProjetosTecnicos();alert('Projeto salvo na nuvem com sucesso.');}
 async function carregarProjetosTecnicos(){const {data,error}=await db.from('technical_projects').select('*').order('updated_at',{ascending:false});if(error)return alert('Erro ao atualizar projetos: '+error.message);technicalProjects=data||[];renderTechnicalProjects()}
 function renderTechnicalProjects(){const el=document.getElementById('savedTechnicalProjects');if(!el)return;el.innerHTML=technicalProjects.map(p=>'<div class="cartrow"><div><b>'+esc(p.title||'Projeto')+'</b><small>'+esc(p.client_name||'Sem cliente')+' · '+new Date(p.updated_at||p.created_at).toLocaleString('pt-BR')+'</small></div><button onclick="abrirProjetoTecnico(\''+p.id+'\')">Abrir</button> <button class="danger" onclick="excluirProjetoTecnico(\''+p.id+'\')">Excluir</button></div>').join('')||'<p class="muted">Nenhum projeto salvo ainda.</p>'}
-function abrirProjetoTecnico(id){const p=technicalProjects.find(x=>x.id===id);if(!p)return;currentTechnicalProjectId=p.id;const m=p.measurements||{},g=p.glass_spec||{};document.getElementById('boxCliente').value=p.client_name||'';document.getElementById('boxVao').value=m.vao_mm||1200;document.getElementById('boxPecas').value=m.quantidade_pecas||2;document.getElementById('boxCor').value=g.cor||'Incolor';alSelecionados=(p.materials||[]).map(x=>({id:x.id,qtd:x.quantidade||1}));alSalvar();boxAtualizar();document.querySelector('nav button[data-view="projetos"]')?.click();window.scrollTo({top:0,behavior:'smooth'})}
+function abrirProjetoTecnico(id){const p=technicalProjects.find(x=>x.id===id);if(!p)return;currentTechnicalProjectId=p.id;const m=p.measurements||{},g=p.glass_spec||{};document.getElementById('boxCliente').value=p.client_name||'';document.getElementById('boxVao').value=m.vao_mm||1200;document.getElementById('boxPecas').value=m.quantidade_pecas||2;document.getElementById('boxCor').value=g.cor||'Incolor';alSelecionados=(p.materials||[]).map(x=>({id:x.id,qtd:x.quantidade||1}));alSalvar();if(p.drawing?.al_calculo){document.getElementById('alSistema').value=p.drawing.al_calculo.sistema;document.getElementById('alVao').value=p.drawing.al_calculo.vao;alCalcularMedidas()}if(p.drawing?.al_ponto_giro){document.getElementById('alGiroLargura').value=p.drawing.al_ponto_giro.largura;document.getElementById('alGiroAltura').value=p.drawing.al_ponto_giro.altura;alCalcularGiro()}boxAtualizar();document.querySelector('nav button[data-view="projetos"]')?.click();window.scrollTo({top:0,behavior:'smooth'})}
 async function excluirProjetoTecnico(id){if(!confirm('Excluir este projeto salvo?'))return;const {error}=await db.from('technical_projects').delete().eq('id',id);if(error)return alert('Não foi possível excluir: '+error.message);if(currentTechnicalProjectId===id)currentTechnicalProjectId=null;await carregarProjetosTecnicos()}
-function novoProjetoTecnico(){currentTechnicalProjectId=null;document.getElementById('boxCliente').value='';document.getElementById('boxVao').value=1200;document.getElementById('boxPecas').value=2;document.getElementById('boxCor').value='Incolor';alSelecionados=[];alSalvar();boxAtualizar()}
+function novoProjetoTecnico(){currentTechnicalProjectId=null;document.getElementById('boxCliente').value='';document.getElementById('boxVao').value=1200;document.getElementById('boxPecas').value=2;document.getElementById('boxCor').value='Incolor';document.getElementById('alSistema').value='box8';document.getElementById('alVao').value=1200;document.getElementById('alGiroLargura').value=700;document.getElementById('alGiroAltura').value=600;alCalcularMedidas();alCalcularGiro();alSelecionados=[];alSalvar();boxAtualizar()}
 
 function showProject(){
  const q=buildQuote(),panel=document.getElementById('projectPanel');panel.style.display='block';
@@ -423,6 +437,27 @@ document.querySelectorAll('nav button[data-view]').forEach(b=>{const anterior=b.
 
 </script>
 <script>
+function alCalcularMedidas(){
+ const sistema=document.getElementById('alSistema')?.value||'box8',vao=Number(document.getElementById('alVao')?.value)||0;
+ const regras={box8:{nome:'Kit Box 8 mm',fixo:55,porta:20,rotulo:'Porta'},boxreto:{nome:'Kit Box Reto 8 mm',fixo:55,porta:20,rotulo:'Porta'},eng8:{nome:'Kit Engenharia 8 mm',fixo:60,porta:20,rotulo:'Correr'},eng10:{nome:'Kit Engenharia 10 mm',fixo:65,porta:25,rotulo:'Correr'}};
+ const r=regras[sistema],fixo=vao-r.fixo,movel=vao-r.porta,el=document.getElementById('alMedidasResultado');if(!el)return;
+ if(vao<=0||fixo<=0||movel<=0){el.innerHTML='<b>Informe uma medida válida.</b>';return}
+ el.innerHTML='<b>'+r.nome+'</b><p>Vão informado: <b>'+vao.toLocaleString('pt-BR')+' mm</b></p><p>Fixo = vão − '+r.fixo+' mm: <b>'+fixo.toLocaleString('pt-BR')+' mm</b></p><p>'+r.rotulo+' = vão − '+r.porta+' mm: <b>'+movel.toLocaleString('pt-BR')+' mm</b></p><small>Descontos transcritos do catálogo AL. Confirme o sistema e as folgas antes do corte.</small>';
+ window.alUltimoCalculo={sistema,vao,fixo,movel,nome:r.nome};
+}
+function alCalcularGiro(){
+ const largura=Number(document.getElementById('alGiroLargura')?.value)||0,altura=Number(document.getElementById('alGiroAltura')?.value)||0,el=document.getElementById('alGiroResultado');if(!el)return;
+ if(largura<=0||altura<=0){el.innerHTML='<b>Informe largura e altura válidas.</b>';return}
+ const giro=((48000/largura)+altura)/2,area=largura*altura/1000000,limite=largura<=700&&altura<=600&&area<=.42;
+ el.innerHTML='<p>Área da folha: <b>'+area.toLocaleString('pt-BR',{maximumFractionDigits:3})+' m²</b></p><p>Ponto de giro calculado: <b>'+giro.toLocaleString('pt-BR',{maximumFractionDigits:1})+' mm</b> a partir da base.</p><p><b>'+(limite?'Dentro do limite indicado para dobradiças 1230 ou 1123.':'Fora do limite indicado para dobradiças 1230 ou 1123. O catálogo orienta utilizar 1130 e 1231 acima de 600 × 700 mm / 0,42 m².')+'</b></p>';
+ window.alUltimoGiro={largura,altura,area,ponto_giro_mm:giro,limite_dobradica_1230_1123:limite};
+}
+function alImprimirCalculo(){
+ alCalcularMedidas();alCalcularGiro();const m=window.alUltimoCalculo,g=window.alUltimoGiro;if(!m||!g)return;
+ const w=window.open('','_blank');if(!w)return alert('Permita pop-ups para imprimir a ficha.');
+ w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Ficha técnica AL · Grangelli</title><style>body{font:15px Arial;margin:32px;color:#17364f}h1{color:#2878b8}table{border-collapse:collapse;width:100%}td{padding:10px;border-bottom:1px solid #ddd}</style><h1>GRANGELLI VIDROS · FICHA TÉCNICA AL</h1><p>Referência: catálogo AL Indústria · junho/2022</p><h2>'+m.nome+'</h2><table><tr><td>Vão</td><td>'+m.vao+' mm</td></tr><tr><td>Fixo</td><td>'+m.fixo+' mm</td></tr><tr><td>Porta / correr</td><td>'+m.movel+' mm</td></tr></table><h2>Ponto de giro</h2><table><tr><td>Folha</td><td>'+g.largura+' × '+g.altura+' mm</td></tr><tr><td>Área</td><td>'+g.area.toFixed(3)+' m²</td></tr><tr><td>Ponto de giro</td><td>'+g.ponto_giro_mm.toFixed(1)+' mm a partir da base</td></tr></table><p>Validar medidas, ferragens e versão atual do catálogo com o fabricante antes de fabricar. Instalação por profissional qualificado.</p></html>');
+ w.document.close();w.focus();setTimeout(()=>w.print(),300);
+}
 const alProdutos=[
 ['box8','Kit Box 8 mm','Box','Frontal, canto ou abrir','8 mm','Branco, preto, bronze, natural fosco, natural brilhante e champanhe','Fixo = vão − 55 mm; porta = vão − 20 mm. Trilho, capa, guias, click e perfis.'],
 ['boxreto','Kit Box Reto 8 mm','Box','Frontal, canto ou abrir','8 mm','Branco, preto, bronze, natural fosco, natural brilhante e champanhe','Fixo = vão − 55 mm; porta = vão − 20 mm. Trilho reto, capa, guias, click e perfis.'],
@@ -450,6 +485,6 @@ function alAlterar(id,n){const x=alSelecionados.find(p=>p.id===id);if(!x)return;
 function alSalvar(){localStorage.setItem('grangelli_al_materiais_v1',JSON.stringify(alSelecionados));alRenderMateriais()}
 function alRenderMateriais(){const el=document.getElementById('alMateriais');if(!el)return;el.innerHTML=alSelecionados.map(x=>{const p=alProdutos.find(y=>y.id===x.id);return '<tr><td><b>'+esc(p?.nome||x.id)+'</b></td><td>'+esc((p?.ap||'')+' · '+(p?.esp||''))+'</td><td><button onclick="alAlterar(\''+x.id+'\',-1)">−</button> '+x.qtd+' <button onclick="alAlterar(\''+x.id+'\',1)">＋</button></td><td><button class="danger" onclick="alAlterar(\''+x.id+'\',-'+x.qtd+')">Remover</button></td></tr>'}).join('')||'<tr><td colspan="4">Nenhum componente selecionado.</td></tr>'}
 function alImprimirLista(){if(!alSelecionados.length)return alert('Adicione pelo menos um item.');const rows=alSelecionados.map(x=>{const p=alProdutos.find(y=>y.id===x.id);return '<tr><td>'+esc(p.nome)+'</td><td>'+esc(p.ap)+'</td><td>'+esc(p.esp)+'</td><td>'+x.qtd+'</td><td>'+esc(p.det)+'</td></tr>'}).join('');const w=window.open('','_blank');if(!w)return alert('Permita pop-ups para imprimir.');w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Lista AL - Grangelli</title><style>body{font:14px Arial;margin:30px;color:#17364f}h1{color:#2878b8}table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}</style><h1>GRANGELLI VIDROS · LISTA DE MATERIAIS</h1><p>Referência: catálogo AL Indústria · junho/2022</p><table><tr><th>Produto</th><th>Aplicação</th><th>Espessura</th><th>Qtd.</th><th>Referência técnica</th></tr>'+rows+'</table><p>Validar versão atual e compatibilidade antes da fabricação.</p></html>');w.document.close();w.focus();setTimeout(()=>w.print(),300)}
-document.getElementById('alBusca')?.addEventListener('input',alRender);document.getElementById('alCategoria')?.addEventListener('change',alRender);alRender();
+alCalcularMedidas();alCalcularGiro();document.getElementById('alBusca')?.addEventListener('input',alRender);document.getElementById('alCategoria')?.addEventListener('change',alRender);alRender();
 </script>
 </body></html>
