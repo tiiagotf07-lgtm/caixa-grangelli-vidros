@@ -325,7 +325,11 @@ function boxGerarPDF(){
  w.document.open();w.document.write(html);w.document.close();
  setTimeout(()=>{try{w.focus();w.print()}catch(e){alert('Projeto aberto. Use Imprimir > Salvar como PDF.')}},700);
 }
-function showProject(){boxAtualizar()}
+function showProject(){
+  boxAtualizar();
+  const panel=document.getElementById('projectPanel');
+  if(panel){panel.style.display='block';panel.scrollIntoView({behavior:'smooth',block:'start'});}
+}
 function printInternalProject(){boxGerarPDF()}
 let apContas=[],apDisponivel=false;
 function apDataHoje(){let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
