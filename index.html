@@ -564,8 +564,7 @@ function alDesenhoModeloSVG(d){
   for(let i=0;i<4;i++){
    const px=x+i*pane,py=tops[i],ph=heights[i],type=(i===0||i===3)?'FIXO':'MÓVEL';
    panes+='<rect x="'+px+'" y="'+py+'" width="'+pane+'" height="'+ph+'" fill="'+((i===0||i===3)?'#f7f7f7':'#fff')+'" stroke="#202020" stroke-width="3"/>';
-   panes+='<text x="'+(px+pane/2)+'" y="'+(py+ph/2-4)+'" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">'+type+'</text>';
-   panes+='<text x="'+(px+pane/2)+'" y="'+(py+ph/2+22)+'" text-anchor="middle" font-size="18" fill="#222">'+(cortes?.[i]?.largura_mm||0)+'</text>';
+   panes+='<text x="'+(px+pane/2)+'" y="'+(y-18)+'" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">'+type+'</text>';
   }
   const rollers=[x+pane+18,x+pane+pane-18,x+pane*2+18,x+pane*3-18];
   let ferragens=rollers.map((cx,i)=>'<circle cx="'+cx+'" cy="'+(y+18)+'" r="10" fill="#f4f4f4" stroke="#333" stroke-width="3"/><circle cx="'+cx+'" cy="'+(y+18)+'" r="4" fill="none" stroke="#333" stroke-width="2"/><text x="'+cx+'" y="'+(y+58)+'" text-anchor="middle" font-size="17" fill="#222">1125</text>').join('');
@@ -585,7 +584,7 @@ function alAtualizarModelo(){
  const d=alDadosModelo(),el=document.getElementById('alModeloResumo');if(!el)return;
  const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0],cortes=alCalculoCortesModelo(d);
  const isJanela4=model.id==='janela_correr_4'||model.id==='porta_correr_4';
- const resumo='<div style="font-weight:700;text-align:center;margin-bottom:8px">'+esc(model.nome)+' · VÃO '+d.largura_mm+' × '+d.altura_mm+' mm</div><p style="text-align:center">'+d.espessura_mm+' mm · Cor: <b>'+esc(d.cor)+'</b></p>';
+ const resumo='<div style="font-weight:700;text-align:center;margin-bottom:8px">'+esc(model.nome)+' · VÃO '+d.largura_mm+' × '+d.altura_mm+' mm</div><p style="text-align:center">Cliente: <b>'+esc(d.cliente||'Não informado')+'</b> · '+d.espessura_mm+' mm · Cor: <b>'+esc(d.cor)+'</b></p>';
  const lista=cortes&&!isJanela4?'<p>'+cortes.map(c=>(c.tipo==='F'?'Fixo':'Móvel')+': '+c.largura_mm+' × '+c.altura_mm+' mm').join(' | ')+'</p>':'';
  el.innerHTML=resumo+alDesenhoModeloSVG(d)+lista;
  window.alUltimoModelo={...d,folhas:model.folhas,nome:model.nome,categoria:model.categoria,composicao:model.rows,area_m2:d.largura_mm*d.altura_mm/1000000,cortes};
@@ -603,7 +602,7 @@ function alGerarPDFModelo(){
  const desenho=alDesenhoModeloSVG(d),cortes=alCalculoCortesModelo(d);
  const isJanela4=model.id==='janela_correr_4'||model.id==='porta_correr_4';
  const pecas=cortes?cortes.map(c=>'<div class="peca"><b>'+(c.tipo==='F'?'FIXO':'MÓVEL')+'</b><span>'+c.largura_mm+' × '+c.altura_mm+' mm</span></div>').join(''):'';
- w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto Grangelli</title><style>@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font:14px Arial;color:#111;margin:0}header{font-size:18px;font-weight:700;margin:0 0 8px;border-bottom:2px solid #222;padding-bottom:7px}.sub{font-size:14px;margin:8px 0 12px}.al-drawing-wrap{width:100%;margin:0 auto}.al-drawing-wrap svg{display:block;width:100%;height:auto;max-height:220mm}.pecas{display:flex;justify-content:center;gap:18px;margin:10px 0 0;flex-wrap:wrap}.peca{display:flex;gap:8px;border-bottom:1px solid #aaa;padding:5px 10px;font-size:13px}.peca span{font-weight:700}.rodape{font-size:11px;text-align:center;margin-top:7px;color:#444}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><header>GRANGELLI VIDROS · PROJETO TÉCNICO</header><div class="sub">'+esc(model.nome)+' · VÃO: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b> · VIDRO: <b>'+esc(d.cor)+'</b> · '+d.espessura_mm+' mm</div>'+desenho+(isJanela4?'':'<div class="pecas">'+pecas+'</div>')+'<div class="rodape">Medidas em milímetros</div></html>');
+ w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto Grangelli</title><style>@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font:14px Arial;color:#111;margin:0}header{font-size:18px;font-weight:700;margin:0 0 8px;border-bottom:2px solid #222;padding-bottom:7px}.sub{font-size:14px;margin:8px 0 12px}.al-drawing-wrap{width:100%;margin:0 auto}.al-drawing-wrap svg{display:block;width:100%;height:auto;max-height:220mm}.pecas{display:flex;justify-content:center;gap:18px;margin:10px 0 0;flex-wrap:wrap}.peca{display:flex;gap:8px;border-bottom:1px solid #aaa;padding:5px 10px;font-size:13px}.peca span{font-weight:700}.rodape{font-size:11px;text-align:center;margin-top:7px;color:#444}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><header>GRANGELLI VIDROS · PROJETO TÉCNICO</header><div class="sub">CLIENTE: <b>'+esc(d.cliente||'Não informado')+'</b> · '+esc(model.nome)+' · VÃO: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b> · VIDRO: <b>'+esc(d.cor)+'</b> · '+d.espessura_mm+' mm</div>'+desenho+(isJanela4?'':'<div class="pecas">'+pecas+'</div>')+'<div class="rodape">Medidas em milímetros</div></html>');
  w.document.close();w.focus();setTimeout(()=>w.print(),250);
 }
 function alCalcularMedidas(){
