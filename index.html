@@ -133,8 +133,9 @@ table td { border-color:#dcecf7 !important; }
 </select></label>
 <label>Cliente<input class="field" id="alModeloCliente" placeholder="Nome do cliente"></label>
 <label>Largura total (mm)<input class="field" id="alModeloLargura" type="number" min="1" value="1200" oninput="alAtualizarModelo()"></label>
-<label>Altura total (mm)<input class="field" id="alModeloAltura" type="number" min="1" value="1500" oninput="alAtualizarModelo()"></label>
+<label>Altura total (mm)<input class="field" id="alModeloAltura" type="number" min="1" value="1000" oninput="alAtualizarModelo()"></label>
 <label>Quantidade de conjuntos<input class="field" id="alModeloQtd" type="number" min="1" value="1"></label>
+<label>Cor do vidro<select class="field" id="alModeloCor" onchange="alAtualizarModelo()"><option>Incolor</option><option>Fumê</option><option>Verde</option><option>Bronze</option><option>Película branca</option><option>Película blackout</option></select></label>
 <label>Espessura do vidro<select class="field" id="alModeloEsp"><option value="6">6 mm</option><option value="8" selected>8 mm</option><option value="10">10 mm</option></select></label>
 <label>Acionamento do basculante<select class="field" id="alModeloAcionamento"><option value="Não se aplica">Não se aplica</option><option value="Cordão de nylon">Cordão de nylon</option><option value="Corrente">Corrente</option></select></label>
 <label style="grid-column:1/-1">Observações técnicas<input class="field" id="alModeloObs" placeholder="Divisões, sentido de abertura, acabamento, local de instalação..."></label>
@@ -539,19 +540,18 @@ const alModelosProjeto=[
 function alModeloAtual(){return alModelosProjeto.find(x=>x.id===document.getElementById('alModelo').value)||alModelosProjeto[0]}
 function alNomeModelo(v){return alModelosProjeto.find(x=>x.id===v)?.nome||'Projeto de vidraçaria'}
 function alDadosModelo(){
- return {modelo:document.getElementById('alModelo').value,cliente:document.getElementById('alModeloCliente').value.trim(),largura_mm:Number(document.getElementById('alModeloLargura').value)||0,altura_mm:Number(document.getElementById('alModeloAltura').value)||0,quantidade:Number(document.getElementById('alModeloQtd').value)||1,espessura_mm:Number(document.getElementById('alModeloEsp').value)||8,acionamento:document.getElementById('alModeloAcionamento').value,observacoes:document.getElementById('alModeloObs').value.trim()};
+ return {modelo:document.getElementById('alModelo').value,cliente:document.getElementById('alModeloCliente').value.trim(),largura_mm:Number(document.getElementById('alModeloLargura').value)||0,altura_mm:Number(document.getElementById('alModeloAltura').value)||0,quantidade:Number(document.getElementById('alModeloQtd').value)||1,espessura_mm:Number(document.getElementById('alModeloEsp').value)||8,cor:document.getElementById('alModeloCor').value,acionamento:document.getElementById('alModeloAcionamento').value,observacoes:document.getElementById('alModeloObs').value.trim()};
 }
 function alCalculoCortesModelo(d){
  const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];
  const usarRegra=(model.categoria==='Janelas'||model.categoria==='Portas de correr')&&(model.folhas===2||model.folhas===4);
  if(!usarRegra)return null;
- const total=model.folhas,larguraBase=d.largura_mm/total;
+ const total=model.folhas;
+ const acrescimo=total===2?50:100;
+ const larguraCorte=(d.largura_mm+acrescimo)/total;
  return model.rows.flat().map((tipo,i)=>{
-  let largura;
-  if(total===2) largura=tipo==='M'?larguraBase+50:larguraBase;
-  else largura=larguraBase+25;
   const altura=d.altura_mm-(tipo==='F'?60:25);
-  return {indice:i+1,tipo,largura_mm:Math.round(largura),altura_mm:Math.round(altura),desconto_altura_mm:tipo==='F'?60:25,acrescimo_largura_mm:total===2?(tipo==='M'?50:0):25};
+  return {indice:i+1,tipo,largura_mm:Math.round(larguraCorte),altura_mm:Math.round(altura),desconto_altura_mm:tipo==='F'?60:25,acrescimo_total_largura_mm:acrescimo};
  });
 }
 function alDesenhoModeloSVG(d){
@@ -560,19 +560,19 @@ function alDesenhoModeloSVG(d){
  if(model.id==='janela_correr_4'||model.id==='porta_correr_4'){
   const W=980,H=690,x=250,y=115,fw=600,fh=400,base=y+fh,pane=fw/4;
   let panes='';
-  const heights=[376,390,390,376],tops=heights.map(h=>base-h);
+  const heights=cortes?cortes.map(c=>fh*c.altura_mm/Math.max(1,d.altura_mm)):[376,390,390,376],tops=heights.map(h=>base-h);
   for(let i=0;i<4;i++){
    const px=x+i*pane,py=tops[i],ph=heights[i],type=(i===0||i===3)?'FIXO':'MÓVEL';
    panes+='<rect x="'+px+'" y="'+py+'" width="'+pane+'" height="'+ph+'" fill="'+((i===0||i===3)?'#f7f7f7':'#fff')+'" stroke="#202020" stroke-width="3"/>';
    panes+='<text x="'+(px+pane/2)+'" y="'+(py+ph/2-4)+'" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">'+type+'</text>';
-   panes+='<text x="'+(px+pane/2)+'" y="'+(py+ph/2+22)+'" text-anchor="middle" font-size="18" fill="#222">400</text>';
+   panes+='<text x="'+(px+pane/2)+'" y="'+(py+ph/2+22)+'" text-anchor="middle" font-size="18" fill="#222">'+(cortes?.[i]?.largura_mm||0)+'</text>';
   }
   const rollers=[x+pane+18,x+pane+pane-18,x+pane*2+18,x+pane*3-18];
   let ferragens=rollers.map((cx,i)=>'<circle cx="'+cx+'" cy="'+(y+18)+'" r="10" fill="#f4f4f4" stroke="#333" stroke-width="3"/><circle cx="'+cx+'" cy="'+(y+18)+'" r="4" fill="none" stroke="#333" stroke-width="2"/><text x="'+cx+'" y="'+(y+58)+'" text-anchor="middle" font-size="17" fill="#222">1125</text>').join('');
   const lockX=x+fw/2,lockY=base-180;
   const dims='<g stroke="#222" fill="none" stroke-width="2"><path d="M '+(x-35)+' '+y+' h -45 M '+(x-35)+' '+base+' h -45 M '+(x-65)+' '+y+' V '+base+'"/><path d="M '+(x-10)+' '+(y+10)+' h -48 M '+(x-10)+' '+base+' h -48 M '+(x-38)+' '+(y+10)+' V '+base+'"/><path d="M '+(x+12)+' '+(y+30)+' h -48 M '+(x+12)+' '+base+' h -48 M '+(x-16)+' '+(y+30)+' V '+base+'"/><path d="M '+x+' '+(base+42)+' v 42 M '+(x+fw)+' '+(base+42)+' v 42 M '+x+' '+(base+70)+' H '+(x+fw)+'"/></g>'+
-  '<g fill="#222" font-size="22"><text x="'+(x-100)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-100)+' '+(y+fh/2)+')" text-anchor="middle">1000</text><text x="'+(x-72)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-72)+' '+(y+fh/2)+')" text-anchor="middle">975</text><text x="'+(x-44)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-44)+' '+(y+fh/2)+')" text-anchor="middle">940</text><text x="'+(x+fw/2)+'" y="'+(base+112)+'" text-anchor="middle" font-size="27">'+d.largura_mm+'</text></g>';
-  const widths=[0,1,2,3].map(i=>'<path d="M '+(x+i*pane)+' '+(base+20)+' v 36 M '+(x+(i+1)*pane)+' '+(base+20)+' v 36" stroke="#222" stroke-width="1.5"/><text x="'+(x+(i+.5)*pane)+'" y="'+(base+49)+'" text-anchor="middle" font-size="21" fill="#222">400</text>').join('');
+  '<g fill="#222" font-size="22"><text x="'+(x-100)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-100)+' '+(y+fh/2)+')" text-anchor="middle">'+d.altura_mm+'</text><text x="'+(x-72)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-72)+' '+(y+fh/2)+')" text-anchor="middle">'+(d.altura_mm-25)+'</text><text x="'+(x-44)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-44)+' '+(y+fh/2)+')" text-anchor="middle">'+(d.altura_mm-60)+'</text><text x="'+(x+fw/2)+'" y="'+(base+112)+'" text-anchor="middle" font-size="27">'+d.largura_mm+'</text></g>';
+  const widths=[0,1,2,3].map(i=>'<path d="M '+(x+i*pane)+' '+(base+20)+' v 36 M '+(x+(i+1)*pane)+' '+(base+20)+' v 36" stroke="#222" stroke-width="1.5"/><text x="'+(x+(i+.5)*pane)+'" y="'+(base+49)+'" text-anchor="middle" font-size="21" fill="#222">'+(cortes?.[i]?.largura_mm||0)+'</text>').join('');
   const dashed='<rect x="'+(x+pane-16)+'" y="'+(y+5)+'" width="'+(pane*2+32)+'" height="'+(fh-5)+'" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="8 6"/>';
   const lock='<rect x="'+(lockX-14)+'" y="'+(lockY-18)+'" width="28" height="36" rx="3" fill="#555" stroke="#222" stroke-width="2"/><path d="M '+(lockX-92)+' '+lockY+' h 48 M '+(lockX+44)+' '+lockY+' h 48" stroke="#222" stroke-width="2"/><path d="M '+(lockX-92)+' '+lockY+' v '+(base-lockY)+' M '+(lockX+92)+' '+lockY+' v '+(base-lockY)+'" stroke="#222" stroke-width="1.5"/><text x="'+(lockX-105)+'" y="'+(base-80)+'" transform="rotate(-90 '+(lockX-105)+' '+(base-80)+')" text-anchor="middle" font-size="22" fill="#222">450</text><text x="'+(lockX+105)+'" y="'+(base-80)+'" transform="rotate(-90 '+(lockX+105)+' '+(base-80)+')" text-anchor="middle" font-size="22" fill="#222">450</text>';
   return '<div class="al-drawing-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Desenho técnico frontal de janela de correr quatro folhas"><defs><marker id="alTechArrow" markerWidth="7" markerHeight="7" refX="3" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6" fill="#222"/></marker></defs><rect x="'+(x-4)+'" y="'+(y-4)+'" width="'+(fw+8)+'" height="'+(fh+8)+'" fill="none" stroke="#111" stroke-width="5"/><rect x="'+x+'" y="'+y+'" width="'+fw+'" height="36" fill="#ededed" stroke="#222" stroke-width="2"/>'+dashed+panes+ferragens+lock+widths+dims+'<text x="'+(x+fw/2)+'" y="'+(base+160)+'" text-anchor="middle" font-size="22" fill="#222">VÃO: '+d.largura_mm+' mm</text></svg></div>';
@@ -585,7 +585,7 @@ function alAtualizarModelo(){
  const d=alDadosModelo(),el=document.getElementById('alModeloResumo');if(!el)return;
  const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0],cortes=alCalculoCortesModelo(d);
  const isJanela4=model.id==='janela_correr_4'||model.id==='porta_correr_4';
- const resumo=isJanela4?'<div style="font-weight:700;text-align:center;margin-bottom:8px">'+esc(model.nome)+' · VÃO '+d.largura_mm+' × '+d.altura_mm+' mm</div>':'<b>'+esc(model.nome)+'</b><p>'+d.largura_mm+' × '+d.altura_mm+' mm · '+d.espessura_mm+' mm</p>';
+ const resumo='<div style="font-weight:700;text-align:center;margin-bottom:8px">'+esc(model.nome)+' · VÃO '+d.largura_mm+' × '+d.altura_mm+' mm</div><p style="text-align:center">'+d.espessura_mm+' mm · Cor: <b>'+esc(d.cor)+'</b></p>';
  const lista=cortes&&!isJanela4?'<p>'+cortes.map(c=>(c.tipo==='F'?'Fixo':'Móvel')+': '+c.largura_mm+' × '+c.altura_mm+' mm').join(' | ')+'</p>':'';
  el.innerHTML=resumo+alDesenhoModeloSVG(d)+lista;
  window.alUltimoModelo={...d,folhas:model.folhas,nome:model.nome,categoria:model.categoria,composicao:model.rows,area_m2:d.largura_mm*d.altura_mm/1000000,cortes};
@@ -603,7 +603,7 @@ function alGerarPDFModelo(){
  const desenho=alDesenhoModeloSVG(d),cortes=alCalculoCortesModelo(d);
  const isJanela4=model.id==='janela_correr_4'||model.id==='porta_correr_4';
  const pecas=cortes?cortes.map(c=>'<div class="peca"><b>'+(c.tipo==='F'?'FIXO':'MÓVEL')+'</b><span>'+c.largura_mm+' × '+c.altura_mm+' mm</span></div>').join(''):'';
- w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto Grangelli</title><style>@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font:14px Arial;color:#111;margin:0}header{font-size:18px;font-weight:700;margin:0 0 8px;border-bottom:2px solid #222;padding-bottom:7px}.sub{font-size:14px;margin:8px 0 12px}.al-drawing-wrap{width:100%;margin:0 auto}.al-drawing-wrap svg{display:block;width:100%;height:auto;max-height:220mm}.pecas{display:flex;justify-content:center;gap:18px;margin:10px 0 0;flex-wrap:wrap}.peca{display:flex;gap:8px;border-bottom:1px solid #aaa;padding:5px 10px;font-size:13px}.peca span{font-weight:700}.rodape{font-size:11px;text-align:center;margin-top:7px;color:#444}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><header>GRANGELLI VIDROS · PROJETO TÉCNICO</header><div class="sub">'+esc(model.nome)+' · VÃO: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b></div>'+desenho+(isJanela4?'':'<div class="pecas">'+pecas+'</div>')+'<div class="rodape">Medidas em milímetros</div></html>');
+ w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto Grangelli</title><style>@page{size:A4 portrait;margin:9mm}*{box-sizing:border-box}body{font:14px Arial;color:#111;margin:0}header{font-size:18px;font-weight:700;margin:0 0 8px;border-bottom:2px solid #222;padding-bottom:7px}.sub{font-size:14px;margin:8px 0 12px}.al-drawing-wrap{width:100%;margin:0 auto}.al-drawing-wrap svg{display:block;width:100%;height:auto;max-height:220mm}.pecas{display:flex;justify-content:center;gap:18px;margin:10px 0 0;flex-wrap:wrap}.peca{display:flex;gap:8px;border-bottom:1px solid #aaa;padding:5px 10px;font-size:13px}.peca span{font-weight:700}.rodape{font-size:11px;text-align:center;margin-top:7px;color:#444}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><header>GRANGELLI VIDROS · PROJETO TÉCNICO</header><div class="sub">'+esc(model.nome)+' · VÃO: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b> · VIDRO: <b>'+esc(d.cor)+'</b> · '+d.espessura_mm+' mm</div>'+desenho+(isJanela4?'':'<div class="pecas">'+pecas+'</div>')+'<div class="rodape">Medidas em milímetros</div></html>');
  w.document.close();w.focus();setTimeout(()=>w.print(),250);
 }
 function alCalcularMedidas(){
