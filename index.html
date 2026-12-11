@@ -559,13 +559,22 @@ function alDesenhoModeloSVG(d){
  const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];
  const W=980,H=690,x=245,y=115,fw=620,fh=410,base=y+fh;
  const isPivotante=model.id==='porta_pivotante'||model.id==='porta_pivotante_dupla';
+ const isSlidingDoor=model.categoria==='Portas de correr'&&/^porta_correr_[1-4]$/.test(model.id);
+ const isSlidingWindow=model.categoria==='Janelas'&&/^janela_correr_(2|4)(_|$)/.test(model.id);
+ if(!isPivotante&&!isSlidingDoor&&!isSlidingWindow){
+  const gx=76,gy=28,gw=268,gh=224,rows=model.rows,rowH=gh/rows.length;let shapes='';
+  rows.forEach((row,ri)=>{const cellW=gw/row.length;row.forEach((part,ci)=>{const xx=gx+ci*cellW,yy=gy+ri*rowH;shapes+='<rect x="'+xx+'" y="'+yy+'" width="'+cellW+'" height="'+rowH+'" fill="#c9e6f7" fill-opacity=".42" stroke="#2878b8" stroke-width="2"/>'})});
+  return '<div class="al-drawing-wrap"><svg viewBox="0 0 420 310">'+shapes+'<text x="210" y="294" text-anchor="middle" fill="#17364f" font-size="13">'+d.largura_mm+' × '+d.altura_mm+' mm</text></svg></div>';
+ }
  const parts=model.rows.flat(),n=parts.length,pane=fw/n;
  let panes='';
  for(let i=0;i<n;i++){
   const tipo=parts[i],px=x+i*pane,cx=px+pane/2,cy=y+fh/2,desconto=tipo==='F'?60:25;
-  const rotulo=(tipo==='F'?'FIXO':'MÓVEL')+' −'+desconto+' mm';
   panes+='<rect x="'+px+'" y="'+y+'" width="'+pane+'" height="'+fh+'" fill="'+(tipo==='F'?'#f7f7f7':'#fff')+'" stroke="#202020" stroke-width="3"/>';
-  panes+='<text x="'+cx+'" y="'+cy+'" transform="rotate(-90 '+cx+' '+cy+')" text-anchor="middle" dominant-baseline="middle" font-size="'+(pane<150?18:22)+'" font-weight="bold" fill="#222">'+rotulo+'</text>';
+  if(!isPivotante&&(tipo==='F'||tipo==='M')){
+   const rotulo=(tipo==='F'?'FIXO':'MÓVEL')+' −'+desconto+' mm';
+   panes+='<text x="'+cx+'" y="'+cy+'" transform="rotate(-90 '+cx+' '+cy+')" text-anchor="middle" dominant-baseline="middle" font-size="'+(pane<150?18:22)+'" font-weight="bold" fill="#222">'+rotulo+'</text>';
+  }
  }
  let ferragens='';
  if(model.categoria==='Portas de correr'){
