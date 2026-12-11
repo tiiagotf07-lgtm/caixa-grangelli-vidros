@@ -585,7 +585,7 @@ function alDesenhoModeloSVG(d){
  let lock='';
  if(isPivotante){
   const lockY=base-1050*fh/Math.max(1,d.altura_mm),lockX=x+fw/2;
-  lock='<rect x="'+(lockX-13)+'" y="'+(lockY-18)+'" width="26" height="36" rx="3" fill="#555" stroke="#222" stroke-width="2"/><path d="M '+(lockX-80)+' '+lockY+' h 55 M '+(lockX+25)+' '+lockY+' h 55" stroke="#222" stroke-width="2"/><text x="'+(x-42)+'" y="'+(base-1050*fh/Math.max(1,d.altura_mm)/2)+'" transform="rotate(-90 '+(x-42)+' '+(base-1050*fh/Math.max(1,d.altura_mm)/2)+')" text-anchor="middle" font-size="22" fill="#222">1050 mm · FECHADURA</text>';
+  lock='<rect x="'+(lockX-13)+'" y="'+(lockY-18)+'" width="26" height="36" rx="3" fill="#555" stroke="#222" stroke-width="2"/><path d="M '+(lockX-80)+' '+lockY+' h 55 M '+(lockX+25)+' '+lockY+' h 55 M '+(x-30)+' '+base+' V '+lockY+' M '+(x-36)+' '+base+' h 12 M '+(x-36)+' '+lockY+' h 12" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x-48)+'" y="'+(lockY+5)+'" transform="rotate(-90 '+(x-48)+' '+(lockY+5)+')" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">1.050 mm · ALTURA DA FECHADURA</text>';
  }
  const dimLeft='<path d="M '+(x-52)+' '+y+' h -25 M '+(x-52)+' '+base+' h -25 M '+(x-65)+' '+y+' V '+base+'" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x-88)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-88)+' '+(y+fh/2)+')" text-anchor="middle" font-size="25" font-weight="bold" fill="#222">'+d.altura_mm+' mm</text>';
  const dimBottom='<path d="M '+x+' '+(base+28)+' v 35 M '+(x+fw)+' '+(base+28)+' v 35 M '+x+' '+(base+48)+' H '+(x+fw)+'" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x+fw/2)+'" y="'+(base+90)+'" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">'+d.largura_mm+' mm</text>';
