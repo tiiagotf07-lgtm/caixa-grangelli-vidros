@@ -44,7 +44,7 @@ function init(){
  host.appendChild(sec);
  $('gtType').onchange=warning;$('gtPdf').onclick=pdf;$('gtSave').onclick=save;
  $('gtNew').onclick=function(){current=null;sec.querySelectorAll('input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''});$('gtQty').value=1;$('gtPanels').value=2;warning()};
- warning();load();
+ warning();db.auth.getSession().then(function(r){if(r.data&&r.data.session)load()});db.auth.onAuthStateChange(function(e,s){if(s)load()});
 }
 function field(a,b){return '<label>'+a+b+'</label>'}
 function check(id,t){return '<label style="display:flex;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" id="'+id+'"> '+t+'</label>'}
@@ -73,8 +73,8 @@ async function save(){
  if(q.error)return alert('Falha ao salvar: '+q.error.message);current=q.data.id;await load();alert('Levantamento salvo na nuvem.');
 }
 async function load(){
- const el=$('gtSaved');if(!el)return;const q=await db.from('technical_projects').select('*').like('project_type','gt_%').order('updated_at',{ascending:false});
- if(q.error){el.textContent='Erro ao carregar: '+q.error.message;return}records=q.data||[];
+ const el=$('gtSaved');if(!el)return;const q=await db.from('technical_projects').select('*').order('updated_at',{ascending:false});
+ if(q.error){el.textContent='Erro ao carregar: '+q.error.message;return}records=(q.data||[]).filter(p=>String(p.project_type||'').startsWith('gt_'));
  el.innerHTML=records.map(p=>'<div class="cartrow"><div><b>'+esc(p.title)+'</b><small>'+esc(p.client_name||'')+' · '+new Date(p.updated_at||p.created_at).toLocaleString('pt-BR')+'</small></div><button data-open="'+p.id+'">Abrir</button><button class="danger" data-del="'+p.id+'">Excluir</button></div>').join('')||'Nenhum levantamento salvo.';
  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open));el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>remove(b.dataset.del));
 }
