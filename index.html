@@ -61,6 +61,9 @@ table td { border-color:#dcecf7 !important; }
 .hours-note{font-size:12px;color:var(--muted);margin-top:12px}
 @media(max-width:650px){.hours-summary{grid-template-columns:1fr}}
 
+
+/* Biblioteca de gabaritos de projeto */
+.al-drawing-wrap{max-width:560px;margin:14px auto 4px;text-align:center}.al-drawing-wrap svg{width:100%;height:auto;max-height:420px}.al-drawing-wrap p{font-size:12px;margin:5px 0;color:var(--muted)}
 /* Catálogo AL */
 .al-catalog{margin-top:16px}.al-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.al-item{border:1px solid var(--line);border-radius:12px;padding:13px;background:rgba(255,255,255,.72)}.al-item h3{font-size:15px;margin:5px 0;color:var(--text)}.al-item p{font-size:12px;color:var(--muted);margin:5px 0;line-height:1.45}.al-tag{display:inline-block;font-size:10px;padding:4px 7px;border-radius:20px;background:#e4f2fc;color:#24658f;margin-right:4px}.al-controls{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:12px 0}.al-warning{font-size:12px;color:#805719;background:#fff4d9;border:1px solid #f0d79d;border-radius:9px;padding:10px;margin-top:12px}@media(max-width:600px){.al-controls{grid-template-columns:1fr}.al-grid{grid-template-columns:1fr}}
 <style id="simple-project-style">#projetos .card h2{margin-top:0}#projetos #boxProjectCard{max-width:100%}#projetos #boxResumo{font-size:15px;line-height:1.55}#projetos input.field,#projetos select.field{min-height:46px;font-size:16px}#projetos .toolbar button{min-height:44px}#alAdvancedOptions summary{list-style:none}#alAdvancedOptions summary::-webkit-details-marker{display:none}#alAdvancedOptions[open] summary{margin-bottom:8px}</style></style></head>
@@ -108,7 +111,7 @@ table td { border-color:#dcecf7 !important; }
 <p class="muted">Modelos de referência baseados nos desenhos de montagem AL. Selecione o conjunto, registre as medidas e monte a lista de ferragens no catálogo abaixo.</p>
 <div class="formgrid">
 <label>Modelo de projeto<select class="field" id="alModelo" onchange="alAtualizarModelo()">
-<option value="porta_pivotante">Porta pivotante simples</option><option value="porta_pivotante_dupla">Porta pivotante dupla</option><option value="janela_correr_2">Janela de correr · 2 folhas</option><option value="janela_correr_4">Janela de correr · 4 folhas</option><option value="janela_basculante">Janela basculante</option><option value="janela_correr_basculante">Janela de correr com basculante</option><option value="sacada">Envidraçamento de sacada</option>
+<optgroup label="Fixos"><option value="fixo_basc_sup_1">Fixo com 1 basculante superior</option><option value="fixo_basc_sup_2">Fixo com 2 basculantes superiores</option><option value="fixo_1">1 fixo</option><option value="fixo_2">2 fixos</option><option value="fixo_2_basc_1">2 fixos + 1 basculante</option><option value="fixo_3">3 fixos</option><option value="fixo_4">4 fixos</option><option value="fixo_redondo">Fixo redondo</option></optgroup><optgroup label="Box"><option value="box_abrir">Box de abrir</option><option value="box_padrao">Box padrão de correr</option><option value="box_2fixos_1movel">Box 2 fixos + 1 móvel</option><option value="box_4folhas">Box 4 folhas</option><option value="box_banheira">Box para banheira</option><option value="box_banheira_2">Box para banheira · 2 folhas</option><option value="box_passante">Box passante colante</option></optgroup><optgroup label="Basculantes"><option value="basc_2_1fixo">2 basculantes + 1 fixo</option><option value="basc_2_2fixos">2 basculantes + 2 fixos</option><option value="basc_simples">Basculante</option><option value="basc_fixo_inferior">Basculante + fixo inferior</option><option value="basc_com_fixos">Basculante com fixos</option><option value="basc_1fixo">Basculante + 1 fixo</option><option value="basc_varios">Conjunto de basculantes e fixos</option></optgroup><optgroup label="Portas de abrir"><option value="porta_abrir_1">Porta de abrir · 1 folha</option><option value="porta_abrir_1_1fixo">Porta de abrir · 1 folha + 1 fixo</option><option value="porta_abrir_1_2fixos">Porta de abrir · 1 folha + 2 fixos</option><option value="porta_abrir_1_bandeira">Porta de abrir · 1 folha + bandeira</option><option value="porta_abrir_1_2fixos_bandeira">Porta de abrir · 1 folha + 2 fixos + bandeira</option><option value="porta_abrir_2">Porta de abrir · 2 folhas</option><option value="porta_abrir_2_fixos">Porta de abrir · 2 folhas + fixos</option><option value="porta_pivotante">Porta pivotante simples</option><option value="porta_pivotante_dupla">Porta pivotante dupla</option></optgroup><optgroup label="Portas de correr"><option value="porta_correr_2">Porta de correr · 2 folhas</option><option value="porta_correr_4">Porta de correr · 4 folhas</option><option value="porta_correr_fechadura">Porta de correr · trinco / fechadura</option><option value="porta_correr_1122">Porta de correr · sistema 1122</option><option value="porta_correr_bandeira">Porta de correr · bandeira</option><option value="porta_correr_basc">Porta de correr · bandeira + basculante</option><option value="porta_correr_stanley">Porta de correr · trilho Stanley</option><option value="porta_sanfonada">Porta sanfonada</option></optgroup><optgroup label="Janelas"><option value="janela_correr_2">Janela de correr · 2 folhas</option><option value="janela_correr_2_1571">Janela de correr · 2 folhas 1571</option><option value="janela_correr_2_1521">Janela de correr · 2 folhas trinco 1521</option><option value="janela_correr_2_1122">Janela de correr · 2 folhas 1122 Stanley</option><option value="janela_correr_4">Janela de correr · 4 folhas</option><option value="janela_basculante">Janela basculante</option><option value="janela_correr_basculante">Janela de correr com basculante</option></optgroup><optgroup label="Max Air e especiais"><option value="maxair">Max Air normal</option><option value="maxair_fixo_inferior">Max Air + fixo inferior</option><option value="maxair_fixos_internos">Max Air + fixos internos</option><option value="sacada">Envidraçamento de sacada</option></optgroup>
 </select></label>
 <label>Cliente<input class="field" id="alModeloCliente" placeholder="Nome do cliente"></label>
 <label>Largura total (mm)<input class="field" id="alModeloLargura" type="number" min="1" value="1200" oninput="alAtualizarModelo()"></label>
@@ -462,30 +465,87 @@ document.querySelectorAll('nav button[data-view]').forEach(b=>{const anterior=b.
 
 </script>
 <script>
-function alNomeModelo(v){return ({porta_pivotante:'Porta pivotante simples',porta_pivotante_dupla:'Porta pivotante dupla',janela_correr_2:'Janela de correr · 2 folhas',janela_correr_4:'Janela de correr · 4 folhas',janela_basculante:'Janela basculante',janela_correr_basculante:'Janela de correr com basculante',sacada:'Envidraçamento de sacada'})[v]||'Projeto AL'}
+const alModelosProjeto=[
+{id:'fixo_basc_sup_1',nome:'Fixo com 1 basculante superior',categoria:'Fixos',folhas:2,rows:[['B'],['F']]},
+{id:'fixo_basc_sup_2',nome:'Fixo com 2 basculantes superiores',categoria:'Fixos',folhas:3,rows:[['B','B'],['F','F']]},
+{id:'fixo_1',nome:'1 fixo',categoria:'Fixos',folhas:1,rows:[['F']]},
+{id:'fixo_2',nome:'2 fixos',categoria:'Fixos',folhas:2,rows:[['F','F']]},
+{id:'fixo_2_basc_1',nome:'2 fixos + 1 basculante',categoria:'Fixos',folhas:3,rows:[['B'],['F','F']]},
+{id:'fixo_3',nome:'3 fixos',categoria:'Fixos',folhas:3,rows:[['F','F','F']]},
+{id:'fixo_4',nome:'4 fixos',categoria:'Fixos',folhas:4,rows:[['F','F','F','F']]},
+{id:'fixo_redondo',nome:'Fixo redondo',categoria:'Fixos',folhas:1,rows:[['REDONDO']]},
+{id:'box_abrir',nome:'Box de abrir',categoria:'Box',folhas:1,rows:[['A']]},
+{id:'box_padrao',nome:'Box padrão de correr',categoria:'Box',folhas:2,rows:[['F','M']]},
+{id:'box_2fixos_1movel',nome:'Box 2 fixos + 1 móvel',categoria:'Box',folhas:3,rows:[['F','F','M']]},
+{id:'box_4folhas',nome:'Box 4 folhas',categoria:'Box',folhas:4,rows:[['M','M','M','M']]},
+{id:'box_banheira',nome:'Box para banheira',categoria:'Box',folhas:2,rows:[['F','M']]},
+{id:'box_banheira_2',nome:'Box para banheira · 2 folhas',categoria:'Box',folhas:2,rows:[['M','M']]},
+{id:'box_passante',nome:'Box passante colante',categoria:'Box',folhas:2,rows:[['F','M']]},
+{id:'basc_2_1fixo',nome:'2 basculantes + 1 fixo',categoria:'Basculantes',folhas:3,rows:[['B','B'],['F']]},
+{id:'basc_2_2fixos',nome:'2 basculantes + 2 fixos',categoria:'Basculantes',folhas:4,rows:[['B','B'],['F','F']]},
+{id:'basc_simples',nome:'Basculante',categoria:'Basculantes',folhas:1,rows:[['B']]},
+{id:'basc_fixo_inferior',nome:'Basculante + fixo inferior',categoria:'Basculantes',folhas:2,rows:[['B'],['F']]},
+{id:'basc_com_fixos',nome:'Basculante com fixos',categoria:'Basculantes',folhas:3,rows:[['B'],['F','F']]},
+{id:'basc_1fixo',nome:'Basculante + 1 fixo',categoria:'Basculantes',folhas:2,rows:[['B'],['F']]},
+{id:'basc_varios',nome:'Conjunto de basculantes e fixos',categoria:'Basculantes',folhas:4,rows:[['B','B'],['F','F']]},
+{id:'porta_abrir_1',nome:'Porta de abrir · 1 folha',categoria:'Portas de abrir',folhas:1,rows:[['A']]},
+{id:'porta_abrir_1_1fixo',nome:'Porta de abrir · 1 folha + 1 fixo',categoria:'Portas de abrir',folhas:2,rows:[['F','A']]},
+{id:'porta_abrir_1_2fixos',nome:'Porta de abrir · 1 folha + 2 fixos',categoria:'Portas de abrir',folhas:3,rows:[['F','A','F']]},
+{id:'porta_abrir_1_bandeira',nome:'Porta de abrir · 1 folha + bandeira',categoria:'Portas de abrir',folhas:2,rows:[['B'],['A']]},
+{id:'porta_abrir_1_2fixos_bandeira',nome:'Porta de abrir · 1 folha + 2 fixos + bandeira',categoria:'Portas de abrir',folhas:4,rows:[['B'],['F','A','F']]},
+{id:'porta_abrir_2',nome:'Porta de abrir · 2 folhas',categoria:'Portas de abrir',folhas:2,rows:[['A','A']]},
+{id:'porta_abrir_2_fixos',nome:'Porta de abrir · 2 folhas + fixos',categoria:'Portas de abrir',folhas:4,rows:[['F','A','A','F']]},
+{id:'porta_pivotante',nome:'Porta pivotante simples',categoria:'Portas de abrir',folhas:1,rows:[['A']]},
+{id:'porta_pivotante_dupla',nome:'Porta pivotante dupla',categoria:'Portas de abrir',folhas:2,rows:[['A','A']]},
+{id:'porta_correr_2',nome:'Porta de correr · 2 folhas',categoria:'Portas de correr',folhas:2,rows:[['F','M']]},
+{id:'porta_correr_4',nome:'Porta de correr · 4 folhas',categoria:'Portas de correr',folhas:4,rows:[['M','M','M','M']]},
+{id:'porta_correr_fechadura',nome:'Porta de correr · trinco / fechadura',categoria:'Portas de correr',folhas:2,rows:[['F','M']]},
+{id:'porta_correr_1122',nome:'Porta de correr · sistema 1122',categoria:'Portas de correr',folhas:2,rows:[['F','M']]},
+{id:'porta_correr_bandeira',nome:'Porta de correr · bandeira',categoria:'Portas de correr',folhas:3,rows:[['B'],['F','M']]},
+{id:'porta_correr_basc',nome:'Porta de correr · bandeira + basculante',categoria:'Portas de correr',folhas:3,rows:[['B','B'],['F','M']]},
+{id:'porta_correr_stanley',nome:'Porta de correr · trilho Stanley',categoria:'Portas de correr',folhas:2,rows:[['F','M']]},
+{id:'porta_sanfonada',nome:'Porta sanfonada',categoria:'Portas de correr',folhas:4,rows:[['M','M','M','M']]},
+{id:'janela_correr_2',nome:'Janela de correr · 2 folhas',categoria:'Janelas',folhas:2,rows:[['F','M']]},
+{id:'janela_correr_2_1571',nome:'Janela de correr · 2 folhas 1571',categoria:'Janelas',folhas:2,rows:[['F','M']]},
+{id:'janela_correr_2_1521',nome:'Janela de correr · 2 folhas trinco 1521',categoria:'Janelas',folhas:2,rows:[['F','M']]},
+{id:'janela_correr_2_1122',nome:'Janela de correr · 2 folhas 1122 Stanley',categoria:'Janelas',folhas:2,rows:[['F','M']]},
+{id:'janela_correr_4',nome:'Janela de correr · 4 folhas',categoria:'Janelas',folhas:4,rows:[['F','M','M','F']]},
+{id:'janela_basculante',nome:'Janela basculante',categoria:'Janelas',folhas:1,rows:[['B']]},
+{id:'janela_correr_basculante',nome:'Janela de correr com basculante',categoria:'Janelas',folhas:3,rows:[['B'],['F','M']]},
+{id:'maxair',nome:'Max Air normal',categoria:'Max Air e especiais',folhas:1,rows:[['B']]},
+{id:'maxair_fixo_inferior',nome:'Max Air + fixo inferior',categoria:'Max Air e especiais',folhas:2,rows:[['B'],['F']]},
+{id:'maxair_fixos_internos',nome:'Max Air + fixos internos',categoria:'Max Air e especiais',folhas:3,rows:[['B'],['F','F']]},
+{id:'sacada',nome:'Envidraçamento de sacada',categoria:'Max Air e especiais',folhas:4,rows:[['M','M','M','M']]}
+];
+function alModeloAtual(){return alModelosProjeto.find(x=>x.id===document.getElementById('alModelo').value)||alModelosProjeto[0]}
+function alNomeModelo(v){return alModelosProjeto.find(x=>x.id===v)?.nome||'Projeto de vidraçaria'}
 function alDadosModelo(){
  return {modelo:document.getElementById('alModelo').value,cliente:document.getElementById('alModeloCliente').value.trim(),largura_mm:Number(document.getElementById('alModeloLargura').value)||0,altura_mm:Number(document.getElementById('alModeloAltura').value)||0,quantidade:Number(document.getElementById('alModeloQtd').value)||1,espessura_mm:Number(document.getElementById('alModeloEsp').value)||8,acionamento:document.getElementById('alModeloAcionamento').value,observacoes:document.getElementById('alModeloObs').value.trim()};
 }
+function alDesenhoModeloSVG(d){
+ const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0],x=76,y=28,w=268,h=224,rows=model.rows,rowH=h/rows.length;
+ let shapes='';
+ rows.forEach((row,ri)=>{const cellW=w/row.length;row.forEach((part,ci)=>{const xx=x+ci*cellW,yy=y+ri*rowH;shapes+='<rect x="'+xx+'" y="'+yy+'" width="'+cellW+'" height="'+rowH+'" fill="#c9e6f7" fill-opacity=".42" stroke="#2878b8" stroke-width="2"/>';if(part==='REDONDO'){shapes+='<circle cx="'+(xx+cellW/2)+'" cy="'+(yy+rowH/2)+'" r="'+Math.min(cellW,rowH)*.34+'" fill="none" stroke="#2878b8" stroke-width="2"/>'}else{shapes+='<text x="'+(xx+cellW/2)+'" y="'+(yy+rowH/2+5)+'" text-anchor="middle" font-size="15" font-weight="bold" fill="#17364f">'+part+'</text>'}if(part==='M'||part==='A'||part==='B'){shapes+='<path d="M '+(xx+cellW*.25)+' '+(yy+rowH*.72)+' l '+(cellW*.35)+' 0 l -7 -6 m 7 6 l -7 6" fill="none" stroke="#2878b8" stroke-width="2"/>'}})});
+ return '<div class="al-drawing-wrap"><svg viewBox="0 0 420 310" role="img" aria-label="Esquema ilustrativo de '+esc(model.nome)+' com medidas externas '+d.largura_mm+' por '+d.altura_mm+' milímetros"><defs><marker id="alDimArrow" markerWidth="7" markerHeight="7" refX="3" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6" fill="#2878b8"/></marker></defs>'+shapes+'<line x1="'+x+'" y1="274" x2="'+(x+w)+'" y2="274" stroke="#2878b8" marker-start="url(#alDimArrow)" marker-end="url(#alDimArrow)"/><text x="'+(x+w/2)+'" y="294" text-anchor="middle" fill="#17364f" font-size="13" font-weight="bold">'+d.largura_mm+' mm</text><line x1="54" y1="'+y+'" x2="54" y2="'+(y+h)+'" stroke="#2878b8" marker-start="url(#alDimArrow)" marker-end="url(#alDimArrow)"/><text x="22" y="'+(y+h/2)+'" transform="rotate(-90 22 '+(y+h/2)+')" text-anchor="middle" fill="#17364f" font-size="13" font-weight="bold">'+d.altura_mm+' mm</text></svg><p class="muted">F = fixo · M = móvel/correr · A = abrir · B = basculante. Esquema de composição, não é desenho de corte.</p></div>';
+}
 function alAtualizarModelo(){
  const d=alDadosModelo(),el=document.getElementById('alModeloResumo');if(!el)return;
- const folhas=d.modelo==='porta_pivotante_dupla'||d.modelo==='janela_correr_2'?2:d.modelo==='janela_correr_4'||d.modelo==='janela_correr_basculante'?4:1;
- const area=d.largura_mm*d.altura_mm/1000000;
- el.innerHTML='<b>'+alNomeModelo(d.modelo)+'</b><p>Dimensão externa: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b> · Área de referência: <b>'+area.toLocaleString('pt-BR',{maximumFractionDigits:3})+' m²</b></p><p>Folhas de referência: <b>'+folhas+'</b> · Vidro: <b>'+d.espessura_mm+' mm</b> · Conjuntos: <b>'+d.quantidade+'</b></p><p>Acionamento: '+d.acionamento+'</p>';
- window.alUltimoModelo={...d,folhas,area_m2:area,nome:alNomeModelo(d.modelo)};
+ const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0],folhas=model.folhas,area=d.largura_mm*d.altura_mm/1000000;
+ el.innerHTML='<b>'+esc(model.nome)+'</b><p>Categoria: <b>'+esc(model.categoria)+'</b> · Dimensão externa: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b> · Área de referência: <b>'+area.toLocaleString('pt-BR',{maximumFractionDigits:3})+' m²</b></p><p>Elementos no esquema: <b>'+folhas+'</b> · Vidro: <b>'+d.espessura_mm+' mm</b> · Conjuntos: <b>'+d.quantidade+'</b></p><p>Acionamento: '+esc(d.acionamento)+'</p>'+alDesenhoModeloSVG(d);
+ window.alUltimoModelo={...d,folhas,area_m2:area,nome:model.nome,categoria:model.categoria,composicao:model.rows};
 }
 function alSalvarModeloNoProjeto(){
- const d=alDadosModelo();if(!d.cliente||d.largura_mm<=0||d.altura_mm<=0||d.quantidade<1)return alert('Informe cliente, largura, altura e quantidade válidas.');
- window.alUltimoModelo={...d,nome:alNomeModelo(d.modelo)};
- const boxCliente=document.getElementById('boxCliente');boxCliente.value=d.cliente;
- currentTechnicalProjectId=null;
- alert('Modelo preparado. Agora clique em “Salvar projeto na nuvem” na seção do projeto técnico. A ficha será registrada com os materiais selecionados.');
+ const d=alDadosModelo(),model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];if(!d.cliente||d.largura_mm<=0||d.altura_mm<=0||d.quantidade<1)return alert('Informe cliente, largura, altura e quantidade válidas.');
+ window.alUltimoModelo={...d,folhas:model.folhas,nome:model.nome,categoria:model.categoria,composicao:model.rows,area_m2:d.largura_mm*d.altura_mm/1000000};
+ document.getElementById('boxCliente').value=d.cliente;currentTechnicalProjectId=null;
+ alert('Modelo preparado. Agora use “Salvar projeto” na seção principal. O cadastro guardará o tipo, medidas, composição e materiais selecionados.');
 }
 function alGerarPDFModelo(){
- const d=alDadosModelo();if(d.largura_mm<=0||d.altura_mm<=0||d.quantidade<1)return alert('Informe medidas e quantidade válidas.');
+ const d=alDadosModelo(),model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];if(d.largura_mm<=0||d.altura_mm<=0||d.quantidade<1)return alert('Informe medidas e quantidade válidas.');
  const w=window.open('','_blank');if(!w)return alert('Permita pop-ups para imprimir a ficha.');
  const mats=alSelecionados.map(x=>{const p=alProdutos.find(y=>y.id===x.id);return '<tr><td>'+esc(p?.nome||x.id)+'</td><td>'+esc(p?.ap||'')+'</td><td>'+esc(p?.esp||'')+'</td><td>'+x.qtd+'</td></tr>'}).join('');
- const folhas=d.modelo==='porta_pivotante_dupla'||d.modelo==='janela_correr_2'?2:d.modelo==='janela_correr_4'||d.modelo==='janela_correr_basculante'?4:1;
- w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto AL · Grangelli</title><style>body{font:15px Arial;margin:32px;color:#17364f}h1{color:#2878b8}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}.note{background:#f2f7fb;padding:12px}</style><h1>GRANGELLI VIDROS · PROJETO TÉCNICO</h1><h2>'+esc(alNomeModelo(d.modelo))+'</h2><p>Cliente: '+esc(d.cliente||'Não informado')+'</p><table><tr><th>Dimensão externa</th><td>'+d.largura_mm+' × '+d.altura_mm+' mm</td></tr><tr><th>Área de referência</th><td>'+(d.largura_mm*d.altura_mm/1000000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' m²</td></tr><tr><th>Folhas de referência</th><td>'+folhas+'</td></tr><tr><th>Espessura</th><td>'+d.espessura_mm+' mm</td></tr><tr><th>Quantidade</th><td>'+d.quantidade+'</td></tr><tr><th>Acionamento</th><td>'+esc(d.acionamento)+'</td></tr><tr><th>Observações</th><td>'+esc(d.observacoes||'Não informado')+'</td></tr></table><h2>Materiais AL selecionados</h2><table><tr><th>Item</th><th>Aplicação</th><th>Espessura</th><th>Qtd.</th></tr>'+mats+'</table><p class="note">Referência técnica: catálogo AL Indústria, junho/2022. Este documento registra dimensões externas e materiais escolhidos, não constitui plano de corte. Conferir ferragens, folgas, sentido de abertura e medidas finais com o fabricante. Instalação por profissional qualificado.</p></html>');
+ const svg=alDesenhoModeloSVG(d);
+ w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto técnico Grangelli</title><style>body{font:15px Arial;margin:28px;color:#17364f}h1{color:#2878b8}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}.note{background:#f2f7fb;padding:12px}.al-drawing-wrap{max-width:560px;margin:20px auto}.al-drawing-wrap svg{width:100%;height:auto}.al-drawing-wrap p{font-size:12px;color:#55748c}</style><h1>GRANGELLI VIDROS · PROJETO TÉCNICO</h1><h2>'+esc(model.nome)+'</h2><p>Cliente: <b>'+esc(d.cliente||'Não informado')+'</b></p><p>Categoria: '+esc(model.categoria)+' · Dimensão externa: '+d.largura_mm+' × '+d.altura_mm+' mm · Área de referência: '+(d.largura_mm*d.altura_mm/1000000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' m²</p>'+svg+'<table><tr><th>Elementos</th><td>'+model.folhas+'</td></tr><tr><th>Espessura</th><td>'+d.espessura_mm+' mm</td></tr><tr><th>Quantidade</th><td>'+d.quantidade+'</td></tr><tr><th>Acionamento</th><td>'+esc(d.acionamento)+'</td></tr><tr><th>Observações</th><td>'+esc(d.observacoes||'Não informado')+'</td></tr></table><h2>Materiais e ferragens selecionados</h2><table><tr><th>Item</th><th>Aplicação</th><th>Espessura</th><th>Qtd.</th></tr>'+mats+'</table><p class="note">Documento de levantamento e composição visual. As medidas externas não determinam automaticamente medidas de corte, folgas, furações ou ferragens. Conferir o gabarito específico, sistema e versão do fabricante antes de fabricar ou instalar.</p></html>');
  w.document.close();w.focus();setTimeout(()=>w.print(),300);
 }
 function alCalcularMedidas(){
