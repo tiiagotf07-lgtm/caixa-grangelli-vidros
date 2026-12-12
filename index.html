@@ -547,51 +547,43 @@ function alDadosModelo(){
 function alCalculoCortesModelo(d){
  const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];
  const isSlidingDoor=model.categoria==='Portas de correr'&&/^porta_correr_[1-4]$/.test(model.id);
- const isSlidingWindow=model.categoria==='Janelas'&&/^janela_correr_(2|4)(_|$)/.test(model.id);
- if(!isSlidingDoor&&!isSlidingWindow)return null;
+ const parts=model.rows.flat();
+ if(!isSlidingDoor)return parts.map((tipo,i)=>({indice:i+1,tipo,largura_mm:null,altura_mm:tipo==='F'?Math.max(0,d.altura_mm-60):tipo==='M'?Math.max(0,d.altura_mm-25):null,desconto_altura_mm:tipo==='F'?60:tipo==='M'?25:null,acrescimo_total_largura_mm:0,calculo_largura:false}));
  const total=model.folhas;
- // Padrão Grangelli: 1 folha = 0; 2 = 50; 3 = 100; 4 = 100 mm de acréscimo.
  const acrescimo=({1:0,2:50,3:100,4:100})[total]??0;
  const larguraCorte=(d.largura_mm+acrescimo)/total;
- return model.rows.flat().map((tipo,i)=>({indice:i+1,tipo,largura_mm:Math.round(larguraCorte),altura_mm:Math.round(d.altura_mm-(tipo==='F'?60:25)),desconto_altura_mm:tipo==='F'?60:25,acrescimo_total_largura_mm:acrescimo}));
+ return parts.map((tipo,i)=>({indice:i+1,tipo,largura_mm:Math.round(larguraCorte),altura_mm:tipo==='F'?Math.max(0,Math.round(d.altura_mm-60)):tipo==='M'?Math.max(0,Math.round(d.altura_mm-25)):null,desconto_altura_mm:tipo==='F'?60:tipo==='M'?25:null,acrescimo_total_largura_mm:acrescimo,calculo_largura:true}));
 }
 function alDesenhoModeloSVG(d){
  const model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];
- const W=980,H=690,x=245,y=115,fw=620,fh=410,base=y+fh;
+ const W=1000,H=700,x=230,y=155,fw=650,fh=390,base=y+fh,rows=model.rows||[[]],rowH=fh/Math.max(1,rows.length);
  const isPivotante=model.id==='porta_pivotante'||model.id==='porta_pivotante_dupla';
- const isSlidingDoor=model.categoria==='Portas de correr'&&/^porta_correr_[1-4]$/.test(model.id);
- const isSlidingWindow=model.categoria==='Janelas'&&/^janela_correr_(2|4)(_|$)/.test(model.id);
- if(!isPivotante&&!isSlidingDoor&&!isSlidingWindow){
-  const gx=76,gy=28,gw=268,gh=224,rows=model.rows,rowH=gh/rows.length;let shapes='';
-  rows.forEach((row,ri)=>{const cellW=gw/row.length;row.forEach((part,ci)=>{const xx=gx+ci*cellW,yy=gy+ri*rowH;shapes+='<rect x="'+xx+'" y="'+yy+'" width="'+cellW+'" height="'+rowH+'" fill="#c9e6f7" fill-opacity=".42" stroke="#2878b8" stroke-width="2"/>'})});
-  return '<div class="al-drawing-wrap"><svg viewBox="0 0 420 310">'+shapes+'<text x="210" y="294" text-anchor="middle" fill="#17364f" font-size="13">'+d.largura_mm+' × '+d.altura_mm+' mm</text></svg></div>';
- }
- const parts=model.rows.flat(),n=parts.length,pane=fw/n;
  let panes='';
- for(let i=0;i<n;i++){
-  const tipo=parts[i],px=x+i*pane,cx=px+pane/2,cy=y+fh/2,desconto=tipo==='F'?60:25;
-  panes+='<rect x="'+px+'" y="'+y+'" width="'+pane+'" height="'+fh+'" fill="'+(tipo==='F'?'#f7f7f7':'#fff')+'" stroke="#202020" stroke-width="3"/>';
-  if(!isPivotante&&(tipo==='F'||tipo==='M')){
-   const rotulo=(tipo==='F'?'FIXO':'MÓVEL')+' −'+desconto+' mm';
-   panes+='<text x="'+cx+'" y="'+cy+'" transform="rotate(-90 '+cx+' '+cy+')" text-anchor="middle" dominant-baseline="middle" font-size="'+(pane<150?18:22)+'" font-weight="bold" fill="#222">'+rotulo+'</text>';
-  }
- }
+ rows.forEach((row,ri)=>{
+  const cellW=fw/Math.max(1,row.length),yy=y+ri*rowH;
+  row.forEach((tipo,ci)=>{
+   const xx=x+ci*cellW,cx=xx+cellW/2,fill=tipo==='F'?'#e9edf0':tipo==='M'?'#d9edf8':'#f5f5f5';
+   panes+='<rect x="'+xx+'" y="'+yy+'" width="'+cellW+'" height="'+rowH+'" fill="'+fill+'" stroke="#222" stroke-width="3"/>';
+   const labels={F:'FIXO',M:'MÓVEL',B:'BASCULANTE',A:'ABRIR',REDONDO:'FIXO'};
+   const detail=tipo==='F'?'−60 mm':tipo==='M'?'−25 mm':'';
+   panes+='<text x="'+cx+'" y="'+(yy+24)+'" text-anchor="middle" font-size="'+(cellW<170?17:21)+'" font-weight="bold" fill="#111">'+(labels[tipo]||tipo)+'</text>';
+   if(detail)panes+='<text x="'+cx+'" y="'+(yy+47)+'" text-anchor="middle" font-size="16" fill="#333">'+detail+'</text>';
+   if(tipo==='REDONDO')panes+='<ellipse cx="'+cx+'" cy="'+(yy+rowH/2)+'" rx="'+(cellW*.42)+'" ry="'+(rowH*.42)+'" fill="none" stroke="#222" stroke-width="3"/>';
+  });
+ });
+ const frame='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="'+(fw+10)+'" height="'+(fh+10)+'" fill="none" stroke="#111" stroke-width="5"/>';
  let ferragens='';
- if(model.categoria==='Portas de correr'){
-  ferragens='<rect x="'+x+'" y="'+(y-7)+'" width="'+fw+'" height="16" fill="#ededed" stroke="#222" stroke-width="2"/>';
-  const rollerCount=Math.max(2,n);
-  ferragens+=Array.from({length:rollerCount},(_,i)=>{const cx=x+fw*(i+.5)/rollerCount;return '<circle cx="'+cx+'" cy="'+(y+7)+'" r="8" fill="#f4f4f4" stroke="#333" stroke-width="2"/>'}).join('');
+ if(model.categoria==='Portas de correr'||model.categoria==='Janelas'){
+  ferragens='<rect x="'+x+'" y="'+(y-13)+'" width="'+fw+'" height="12" fill="#ddd" stroke="#222" stroke-width="2"/>';
  }
  let lock='';
  if(isPivotante){
   const lockY=base-1050*fh/Math.max(1,d.altura_mm),lockX=x+fw/2;
-  lock='<rect x="'+(lockX-13)+'" y="'+(lockY-18)+'" width="26" height="36" rx="3" fill="#555" stroke="#222" stroke-width="2"/><path d="M '+(lockX-80)+' '+lockY+' h 55 M '+(lockX+25)+' '+lockY+' h 55 M '+(x-30)+' '+base+' V '+lockY+' M '+(x-36)+' '+base+' h 12 M '+(x-36)+' '+lockY+' h 12" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x-48)+'" y="'+(lockY+5)+'" transform="rotate(-90 '+(x-48)+' '+(lockY+5)+')" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">1.050 mm · ALTURA DA FECHADURA</text>';
+  lock='<rect x="'+(lockX-13)+'" y="'+(lockY-18)+'" width="26" height="36" rx="3" fill="#555" stroke="#222" stroke-width="2"/><path d="M '+(x-32)+' '+base+' V '+lockY+' M '+(x-39)+' '+base+' h 14 M '+(x-39)+' '+lockY+' h 14" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x-58)+'" y="'+(lockY+4)+'" transform="rotate(-90 '+(x-58)+' '+(lockY+4)+')" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">1.050 mm · FECHADURA</text>';
  }
- const dimLeft='<path d="M '+(x-52)+' '+y+' h -25 M '+(x-52)+' '+base+' h -25 M '+(x-65)+' '+y+' V '+base+'" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x-88)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-88)+' '+(y+fh/2)+')" text-anchor="middle" font-size="25" font-weight="bold" fill="#222">'+d.altura_mm+' mm</text>';
- const dimBottom='<path d="M '+x+' '+(base+28)+' v 35 M '+(x+fw)+' '+(base+28)+' v 35 M '+x+' '+(base+48)+' H '+(x+fw)+'" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x+fw/2)+'" y="'+(base+90)+'" text-anchor="middle" font-size="26" font-weight="bold" fill="#222">'+d.largura_mm+' mm</text>';
- const frame='<rect x="'+(x-4)+'" y="'+(y-4)+'" width="'+(fw+8)+'" height="'+(fh+8)+'" fill="none" stroke="#111" stroke-width="5"/>';
- const label=isPivotante?'Porta pivotante':(model.categoria==='Portas de correr'?'Porta de correr':'Projeto de vidraçaria');
- return '<div class="al-drawing-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Desenho técnico frontal de '+label+'"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>'+frame+ferragens+panes+lock+dimLeft+dimBottom+'</svg></div>';
+ const dimLeft='<path d="M '+(x-65)+' '+y+' h -22 M '+(x-65)+' '+base+' h -22 M '+(x-76)+' '+y+' V '+base+'" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x-102)+'" y="'+(y+fh/2)+'" transform="rotate(-90 '+(x-102)+' '+(y+fh/2)+')" text-anchor="middle" font-size="24" font-weight="bold" fill="#222">'+d.altura_mm+' mm</text>';
+ const dimBottom='<path d="M '+x+' '+(base+22)+' v 30 M '+(x+fw)+' '+(base+22)+' v 30 M '+x+' '+(base+39)+' H '+(x+fw)+'" stroke="#222" stroke-width="2" fill="none"/><text x="'+(x+fw/2)+'" y="'+(base+75)+'" text-anchor="middle" font-size="25" font-weight="bold" fill="#222">'+d.largura_mm+' mm</text>';
+ return '<div class="al-drawing-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Desenho técnico frontal de '+esc(model.nome)+'"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#fff"/>'+frame+ferragens+panes+lock+dimLeft+dimBottom+'</svg></div>';
 }
 function alAtualizarModelo(){
  const d=alDadosModelo(),el=document.getElementById('alModeloResumo');if(!el)return;
@@ -610,9 +602,15 @@ function alGerarPDFModelo(){
  const d=alDadosModelo(),model=alModelosProjeto.find(x=>x.id===d.modelo)||alModelosProjeto[0];
  if(!d.cliente||d.largura_mm<=0||d.altura_mm<=0||d.quantidade<1)return alert('Informe o nome do cliente, medidas e quantidade válidas.');
  const w=window.open('','_blank');if(!w)return alert('Permita pop-ups para imprimir o projeto.');
- const desenho=alDesenhoModeloSVG(d);
- w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Projeto Grangelli</title><style>@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:14px Arial;color:#111;margin:0}header{font-size:18px;font-weight:700;margin:0 0 8px;border-bottom:2px solid #222;padding-bottom:7px}.sub{font-size:13px;margin:8px 0 12px}.al-drawing-wrap{width:100%;margin:0 auto}.al-drawing-wrap svg{display:block;width:100%;height:auto;max-height:175mm}.rodape{font-size:10px;text-align:center;margin-top:4px;color:#444}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style><header>GRANGELLI VIDROS · PROJETO TÉCNICO</header><div class="sub">CLIENTE: <b>'+esc(d.cliente)+'</b> · '+esc(model.nome)+' · VÃO: <b>'+d.largura_mm+' × '+d.altura_mm+' mm</b> · VIDRO: <b>'+esc(d.cor)+'</b> · '+d.espessura_mm+' mm</div>'+desenho+'<div class="rodape">Medidas em milímetros</div></html>');
- w.document.close();w.focus();setTimeout(()=>w.print(),250);
+ const cortes=alCalculoCortesModelo(d),desenho=alDesenhoModeloSVG(d);
+ const tipoNome=t=>({F:'Fixo',M:'Móvel',A:'Abrir',B:'Basculante',REDONDO:'Fixo redondo'}[t]||t);
+ const larguraPorta=model.categoria==='Portas de correr'&&/^porta_correr_[1-4]$/.test(model.id);
+ const rows=cortes.map(c=>'<tr><td>'+c.indice+'</td><td>'+tipoNome(c.tipo)+'</td><td>'+(c.largura_mm==null?'Conferir conforme sistema':c.largura_mm.toLocaleString('pt-BR')+' mm')+'</td><td>'+(c.altura_mm==null?'Conferir conforme peça':c.altura_mm.toLocaleString('pt-BR')+' mm')+'</td><td>'+(c.desconto_altura_mm==null?'—':c.desconto_altura_mm+' mm')+'</td></tr>').join('');
+ const acrescimo=larguraPorta?({1:0,2:50,3:100,4:100}[model.folhas]??0):null;
+ const resumoLargura=larguraPorta?'<p class="rule">Largura para portas de correr: vão '+d.largura_mm+' mm + transpasse total '+acrescimo+' mm, dividido em '+model.folhas+' folha(s).</p>':'';
+ const obs=d.observacoes?'<p>'+esc(d.observacoes)+'</p>':'<p>—</p>';
+ const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Projeto técnico Grangelli</title><style>@page{size:A4 landscape;margin:9mm}*{box-sizing:border-box}body{font:11px Arial;color:#172b3a;margin:0}header{font-size:18px;font-weight:700;border-bottom:2px solid #2878b8;padding:0 0 6px;margin-bottom:7px}.meta{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:5px 14px;margin:8px 0}.meta div{padding:4px 0;border-bottom:1px solid #d8e0e6}.drawing{height:125mm;overflow:hidden}.al-drawing-wrap{width:100%;height:100%;margin:0 auto}.al-drawing-wrap svg{display:block;width:100%;height:100%;max-height:125mm}.bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:4px}h2{font-size:12px;margin:5px 0}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5dc;padding:4px 6px;text-align:left}th{background:#edf3f7}.rule{margin:5px 0;font-size:10px}.notes{border:1px solid #cbd5dc;min-height:28px;padding:5px}.sign{display:flex;justify-content:space-between;margin-top:16px;padding-top:5px}.foot{font-size:9px;color:#52616b;margin-top:6px}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><header>GRANGELLI VIDROS · PROJETO TÉCNICO</header><div class="meta"><div><b>CLIENTE / OBRA:</b> '+esc(d.cliente)+'</div><div><b>MODELO:</b> '+esc(model.nome)+'</div><div><b>QUANTIDADE:</b> '+d.quantidade+'</div><div><b>VÃO:</b> '+d.largura_mm+' × '+d.altura_mm+' mm</div><div><b>VIDRO:</b> '+esc(d.cor)+' · '+d.espessura_mm+' mm</div><div><b>ACIONAMENTO:</b> '+esc(d.acionamento||'Não se aplica')+'</div><div><b>FOLHAS / PEÇAS:</b> '+model.rows.flat().length+'</div><div><b>DATA:</b> '+new Date().toLocaleDateString('pt-BR')+'</div></div><div class="drawing">'+desenho+'</div><div class="bottom"><section><h2>MEDIDAS DAS PEÇAS</h2><table><thead><tr><th>Peça</th><th>Tipo</th><th>Largura</th><th>Altura</th><th>Desconto altura</th></tr></thead><tbody>'+rows+'</tbody></table>'+resumoLargura+'</section><section><h2>OBSERVAÇÕES TÉCNICAS</h2><div class="notes">'+obs+'</div><div class="sign"><span>Conferido por: __________________</span><span>Data: ____/____/______</span></div></section></div><div class="foot">Cotas em milímetros. Porta pivotante: altura de referência da fechadura = 1.050 mm a partir da base. Confirmar folgas, ferragens e medidas finais no local antes da fabricação.</div><script>window.onload=function(){window.focus();setTimeout(function(){window.print()},350)}<\/script></body></html>';
+ w.document.open();w.document.write(html);w.document.close();
 }
 function alCalcularMedidas(){
  const sistema=document.getElementById('alSistema')?.value||'box8',vao=Number(document.getElementById('alVao')?.value)||0;
